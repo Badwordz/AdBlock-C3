@@ -1,0 +1,14 @@
+# C3AdBlock v3 partition table, 4 MB flash. Arduino IDE uses this file automatically
+# because it sits in the sketch folder. (Changing it requires an upload over USB.)
+#   factory : the firmware (1.375 MB slot)
+#   listA/B : two raw 1.19 MB blocklist areas. The live list is memory-mapped and
+#             binary-searched; a new list is built in the other one, then they swap.
+#   cfg     : 128 KB settings store (adlists, allow/deny lists, WiFi, password)
+#   coredump: a crash is saved here and shown on the dashboard after the reboot
+# Name,     Type, SubType, Offset,   Size
+nvs,        data, nvs,      0x9000,   0x5000
+factory,    app,  factory,  0x10000,  0x160000
+listA,      data, 0x40,     0x170000, 0x130000
+listB,      data, 0x41,     0x2A0000, 0x130000
+cfg,        data, nvs,      0x3D0000, 0x20000
+coredump,   data, coredump, 0x3F0000, 0x10000
