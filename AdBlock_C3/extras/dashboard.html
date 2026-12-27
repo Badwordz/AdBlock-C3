@@ -1,0 +1,471 @@
+<!doctype html>
+<html lang="en" class="dark">
+<head>
+<meta charset="utf-8">
+<meta name="color-scheme" content="dark">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>C3 AdBlock</title>
+<style>
+:root{--hdr:#3c8dbc;--hdr2:#367fa9;--side:#222d32;--side2:#1a2226;--sidefg:#b8c7ce;--bg:#ecf0f5;--card:#fff;--fg:#333;--dim:#777;--line:#f4f4f4;--line2:#ddd;--in:#fff;
+--green:#00a65a;--aqua:#00c0ef;--yellow:#f39c12;--red:#dd4b39;--blue:#3c8dbc;--grey:#999}
+:root.dark{--bg:#1e2227;--card:#272c33;--fg:#d5d9de;--dim:#8f99a5;--line:#30363e;--line2:#3a414b;--in:#1f2329;--side:#16191d;--side2:#111316;--hdr:#2b5f80;--hdr2:#254f6b}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font:14px/1.42857 "Source Sans Pro","Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--fg)}
+a{color:var(--blue);text-decoration:none}
+svg.i{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:-3px;flex:none}
+/* header */
+.top{position:fixed;top:0;left:0;right:0;height:50px;display:flex;z-index:20;background:var(--hdr);color:#fff}
+.logo{width:230px;background:var(--hdr2);display:flex;align-items:center;gap:8px;padding:0 15px;font-size:19px;font-weight:300;color:#fff}
+.logo b{font-weight:700}
+.logo svg{width:26px;height:26px}
+.burger{background:none;border:0;color:#fff;padding:0 15px;cursor:pointer;display:flex;align-items:center}
+.burger svg{width:20px;height:20px}
+.top .sp{flex:1}
+.top .meta{display:flex;align-items:center;gap:16px;padding:0 16px;font-size:13px;white-space:nowrap}
+.top .meta span{opacity:.9}
+/* sidebar */
+.side{position:fixed;top:50px;bottom:0;left:0;width:230px;background:var(--side);color:var(--sidefg);overflow-y:auto;z-index:15;transition:transform .2s}
+.panel{display:flex;gap:10px;align-items:center;padding:12px 14px}
+.panel .av{width:42px;height:42px;border-radius:50%;background:#2c3b41;display:flex;align-items:center;justify-content:center;color:#fff}
+.panel .av svg{width:24px;height:24px}
+.panel .nm{color:#fff;font-weight:600}
+.panel .stt{font-size:12px;margin-top:3px;display:flex;flex-direction:column;gap:2px}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;background:var(--green)}
+.dot.off{background:var(--red)}.dot.warn{background:var(--yellow)}
+.hdrlbl{background:var(--side2);color:#4b646f;font-size:12px;padding:10px 15px;letter-spacing:.03em}
+.menu{list-style:none;margin:0;padding:0}
+.menu a,.menu button{display:flex;align-items:center;gap:10px;width:100%;padding:12px 15px;color:var(--sidefg);background:none;border:0;border-left:3px solid transparent;font:inherit;text-align:left;cursor:pointer}
+.menu a:hover,.menu button:hover{color:#fff;background:var(--side2)}
+.menu a.act{color:#fff;background:var(--side2);border-left-color:var(--hdr)}
+.menu .sub{display:none;background:#2c3b41;list-style:none;margin:0;padding:3px 0}
+.menu .sub.open{display:block}
+.menu .sub button{padding:8px 15px 8px 38px;font-size:13px}
+.menu .chev{margin-left:auto;transition:transform .2s}.menu .chev.r{transform:rotate(90deg)}
+/* content */
+.wrap{margin-left:230px;padding:62px 15px 30px;min-height:100%;transition:margin .2s}
+body.collapsed .side{transform:translateX(-230px)}body.collapsed .wrap{margin-left:0}
+h1{font-size:24px;font-weight:400;margin:0 0 14px}h1 small{font-size:15px;color:var(--dim);margin-left:6px}
+.row{display:grid;gap:15px;margin-bottom:15px}
+.r4{grid-template-columns:repeat(4,1fr)}.r2{grid-template-columns:1fr 1fr}
+@media(max-width:1100px){.r4{grid-template-columns:1fr 1fr}}
+@media(max-width:760px){.r2{grid-template-columns:1fr}.r4{grid-template-columns:1fr 1fr;gap:10px}.sbox h3{font-size:24px}.sbox p{font-size:13px}.sbox .ic{display:none}.sbox .ft{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:3px 4px}.top .meta .opt{display:none}.side{transform:translateX(-230px)}.wrap{margin-left:0}body.menu-open .side{transform:none}.logo{width:auto}}
+/* small boxes */
+.sbox{position:relative;border-radius:2px;color:#fff;overflow:hidden;box-shadow:0 1px 1px rgba(0,0,0,.1);display:block}
+.sbox .in{padding:10px 12px 12px;position:relative;z-index:1}
+.sbox h3{font-size:38px;font-weight:700;margin:0;white-space:nowrap;font-variant-numeric:tabular-nums}
+.sbox p{margin:0;font-size:15px}
+.sbox .ic{position:absolute;right:12px;top:12px;opacity:.18}.sbox .ic svg{width:70px;height:70px;stroke-width:1.6}
+.sbox .ft{display:block;text-align:center;padding:3px 0;background:rgba(0,0,0,.1);color:rgba(255,255,255,.85);font-size:13px;position:relative;z-index:1}
+.bg-green{background:var(--green)}.bg-aqua{background:var(--aqua)}.bg-yellow{background:var(--yellow)}.bg-red{background:var(--red)}
+/* boxes */
+.box{background:var(--card);border-radius:3px;border-top:3px solid var(--line2);box-shadow:0 1px 1px rgba(0,0,0,.1);min-width:0}
+.box.primary{border-top-color:var(--blue)}.box.success{border-top-color:var(--green)}.box.danger{border-top-color:var(--red)}.box.warning{border-top-color:var(--yellow)}
+.bh{display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid var(--line)}
+.bh h3{font-size:18px;font-weight:400;margin:0;flex:1}
+.bb{padding:12px}
+.bb.np{padding:0}
+canvas{display:block;width:100%}
+.chart{position:relative;height:220px}.chart canvas{position:absolute;inset:0;width:100%;height:100%}
+.dn{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.dn canvas{width:170px;height:170px;flex:none}
+.legend{list-style:none;margin:0;padding:0;font-size:13px;flex:1;min-width:150px}
+.legend li{display:flex;align-items:center;gap:7px;padding:2px 0}
+.legend i{width:11px;height:11px;border-radius:2px;flex:none}
+.legend .v{margin-left:auto;color:var(--dim);font-variant-numeric:tabular-nums}
+.tip{position:fixed;pointer-events:none;background:rgba(0,0,0,.82);color:#fff;font-size:12px;padding:6px 9px;border-radius:3px;display:none;z-index:50;white-space:nowrap}
+/* tables */
+table{width:100%;border-collapse:collapse}
+th,td{padding:7px 8px;border-top:1px solid var(--line);text-align:left;vertical-align:middle}
+th{border-top:0;border-bottom:2px solid var(--line);font-weight:600;white-space:nowrap}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.dom{word-break:break-all}
+.bar{height:7px;background:var(--line);border-radius:4px;overflow:hidden;min-width:60px}.bar i{display:block;height:100%}
+.tbl-wrap{overflow-x:auto}
+tr:hover td{background:rgba(127,127,127,.06)}
+.lbl{display:inline-block;padding:2px 7px;border-radius:3px;font-size:12px;font-weight:600;color:#fff;white-space:nowrap}
+.l-ok{background:var(--green)}.l-bl{background:var(--red)}.l-cache{background:var(--blue)}.l-wait{background:var(--grey)}.l-al{background:#605ca8}.l-fail{background:var(--yellow)}
+/* forms */
+input[type=text],input[type=password],input[type=number],textarea,select{font:inherit;color:var(--fg);background:var(--in);border:1px solid var(--line2);border-radius:2px;padding:6px 9px;width:100%}
+textarea{min-height:70px;resize:vertical}
+.btn{font:inherit;border:1px solid transparent;border-radius:3px;padding:6px 12px;cursor:pointer;color:#fff;background:var(--blue);white-space:nowrap;display:inline-flex;align-items:center;gap:6px}
+.btn:hover{filter:brightness(.92)}.btn:disabled{opacity:.55;cursor:default}
+.btn.g{background:var(--green)}.btn.r{background:var(--red)}.btn.y{background:var(--yellow)}.btn.d{background:var(--in);color:var(--fg);border-color:var(--line2)}
+.btn.xs{padding:2px 8px;font-size:12px}
+.fr{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.fr>input,.fr>textarea{flex:1;min-width:180px}
+.fld{margin-bottom:10px}.fld label{display:block;font-weight:600;margin-bottom:4px}
+.chk{display:flex;align-items:center;gap:8px;margin:8px 0}
+.hint{color:var(--dim);font-size:13px}
+.console{background:#111;color:#c8e6c9;font:12px/1.5 ui-monospace,Menlo,Consolas,monospace;padding:10px 12px;border-radius:2px;min-height:120px;max-height:340px;overflow:auto;white-space:pre-wrap}
+.alert{padding:10px 14px;border-radius:3px;margin-bottom:15px;color:#fff}.alert.w{background:var(--yellow)}.alert.e{background:var(--red)}.alert.i{background:var(--aqua)}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line2);margin-bottom:12px}
+.tabs button{background:none;border:0;border-bottom:3px solid transparent;padding:8px 14px;font:inherit;color:var(--dim);cursor:pointer}
+.tabs button.act{color:var(--fg);border-bottom-color:var(--blue)}
+.kv{display:grid;grid-template-columns:max-content 1fr;gap:6px 18px}.kv dt{color:var(--dim)}.kv dd{margin:0;word-break:break-word}
+.page{display:none}.page.show{display:block}
+.toast{position:fixed;right:16px;bottom:16px;background:#333;color:#fff;padding:10px 14px;border-radius:3px;z-index:60;max-width:360px;opacity:0;transition:opacity .2s;pointer-events:none}.toast.show{opacity:.95}
+.login{max-width:360px;margin:70px auto}
+.mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px}
+.prog{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin:8px 0}.prog i{display:block;height:100%;background:var(--green);width:0;transition:width .3s}
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="logo" href="#dashboard"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"><path d="M12 2l8 3v6c0 5-3.4 9.4-8 11-4.6-1.6-8-6-8-11V5z" fill="rgba(255,255,255,.15)"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg><span><b>C3</b>AdBlock</span></a>
+  <button class="burger" id="burger" aria-label="Toggle menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+  <div class="sp"></div>
+  <div class="meta"><span class="opt" id="mTemp"></span><span class="opt" id="mHeap"></span><span id="mHost"></span>
+</div>
+</header>
+
+<aside class="side" id="side">
+  <div class="panel"><div class="av"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 7h6M9 11h6M12 17h.01"/></svg></div>
+    <div><div class="nm">Status</div><div class="stt"><span id="sState"><i class="dot warn"></i>Loading</span><span id="sLoad"></span></div></div></div>
+  <div class="hdrlbl">MAIN NAVIGATION</div>
+  <ul class="menu">
+    <li><a href="#dashboard" data-p="dashboard"><svg class="i" viewBox="0 0 24 24"><path d="M3 12l9-8 9 8M5 10v10h14V10"/></svg>Dashboard</a></li>
+    <li><a href="#queries" data-p="queries"><svg class="i" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Query Log</a></li>
+    <li><a href="#adlists" data-p="adlists"><svg class="i" viewBox="0 0 24 24"><path d="M12 2l8 3v6c0 5-3.4 9.4-8 11-4.6-1.6-8-6-8-11V5z"/></svg>Adlists</a></li>
+    <li><a href="#domains" data-p="domains"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>Domains</a></li>
+    <li><a href="#network" data-p="network"><svg class="i" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="5"/><rect x="2" y="17" width="6" height="5"/><rect x="16" y="17" width="6" height="5"/><path d="M12 7v5M5 17v-3h14v3"/></svg>Network</a></li>
+    <li><button id="disBtn"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M10 9v6M14 9v6"/></svg><span id="disLbl">Disable Blocking</span><svg class="i chev" id="disChev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
+      <ul class="sub" id="disSub">
+        <li><button data-sec="-1">Indefinitely</button></li>
+        <li><button data-sec="10">For 10 seconds</button></li>
+        <li><button data-sec="30">For 30 seconds</button></li>
+        <li><button data-sec="300">For 5 minutes</button></li>
+        <li><button data-sec="3600">For 1 hour</button></li>
+        <li><button data-sec="custom">Custom time&hellip;</button></li>
+      </ul></li>
+    <li><button id="gravBtn"><svg class="i" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7L21 8M21 3v5h-5"/></svg>Update Gravity</button></li>
+    <li><a href="#settings" data-p="settings"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Settings</a></li>
+    <li id="logoutLi" style="display:none"><button id="logout"><svg class="i" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>Log out</button></li>
+  </ul>
+</aside>
+
+<div class="wrap">
+  <div id="alerts"></div>
+
+  <!-- login -->
+  <section class="page" id="p-login"><div class="box primary login"><div class="bh"><h3>Log in</h3></div><div class="bb">
+    <form id="loginForm"><div class="fld"><label for="pw">Password</label><input type="password" id="pw" autocomplete="current-password" required></div>
+    <button class="btn" type="submit">Log in</button> <span class="hint" id="loginMsg"></span></form></div></div></section>
+
+  <!-- dashboard -->
+  <section class="page" id="p-dashboard">
+    <div class="row r4">
+      <a class="sbox bg-green" href="#network"><div class="in"><h3 id="kQ">&ndash;</h3><p>Total queries</p></div><div class="ic"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg></div><span class="ft" id="kQf">&nbsp;</span></a>
+      <a class="sbox bg-aqua" href="#queries"><div class="in"><h3 id="kB">&ndash;</h3><p>Queries Blocked</p></div><div class="ic"><svg class="i" viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zM4.9 4.9l14.2 14.2"/></svg></div><span class="ft">List blocked queries</span></a>
+      <a class="sbox bg-yellow" href="#queries"><div class="in"><h3 id="kP">&ndash;</h3><p>Percentage Blocked</p></div><div class="ic"><svg class="i" viewBox="0 0 24 24"><path d="M21 12A9 9 0 1 1 12 3v9z"/><path d="M15 3.5A9 9 0 0 1 20.5 9H15z"/></svg></div><span class="ft">List all queries</span></a>
+      <a class="sbox bg-red" href="#adlists"><div class="in"><h3 id="kD">&ndash;</h3><p>Domains on Adlists</p></div><div class="ic"><svg class="i" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></div><span class="ft" id="kDf">Manage adlists</span></a>
+    </div>
+    <div class="row"><div class="box primary"><div class="bh"><h3>Total queries over last 24 hours</h3><span class="hint" id="histNote"></span></div>
+      <div class="bb"><div class="chart"><canvas id="cHist"></canvas></div></div></div></div>
+    <div class="row r2">
+      <div class="box primary"><div class="bh"><h3>Query Types</h3></div><div class="bb dn"><canvas id="cTypes" width="170" height="170"></canvas><ul class="legend" id="lTypes"></ul></div></div>
+      <div class="box primary"><div class="bh"><h3>Upstream servers</h3></div><div class="bb dn"><canvas id="cUps" width="170" height="170"></canvas><ul class="legend" id="lUps"></ul></div></div>
+    </div>
+    <div class="row r2">
+      <div class="box success"><div class="bh"><h3>Top Permitted Domains</h3></div><div class="bb np tbl-wrap"><table><thead><tr><th>Domain</th><th class="n">Hits</th><th>Frequency</th></tr></thead><tbody id="tPd"></tbody></table></div></div>
+      <div class="box danger"><div class="bh"><h3>Top Blocked Domains</h3></div><div class="bb np tbl-wrap"><table><thead><tr><th>Domain</th><th class="n">Hits</th><th>Frequency</th></tr></thead><tbody id="tBd"></tbody></table></div></div>
+    </div>
+    <div class="row r2">
+      <div class="box primary"><div class="bh"><h3>Top Clients (total)</h3></div><div class="bb np tbl-wrap"><table><thead><tr><th>Client</th><th class="n">Requests</th><th>Frequency</th></tr></thead><tbody id="tCt"></tbody></table></div></div>
+      <div class="box primary"><div class="bh"><h3>Top Clients (blocked only)</h3></div><div class="bb np tbl-wrap"><table><thead><tr><th>Client</th><th class="n">Requests</th><th>Frequency</th></tr></thead><tbody id="tCb"></tbody></table></div></div>
+    </div>
+  </section>
+
+  <!-- query log -->
+  <section class="page" id="p-queries">
+    <h1>Query Log <small>most recent 150 queries</small></h1>
+    <div class="box primary"><div class="bh"><h3>Recent queries</h3>
+      <select id="qFilter" style="width:auto"><option value="all">All</option><option value="blocked">Blocked only</option><option value="ok">Permitted only</option></select>
+      <input type="text" id="qSearch" placeholder="Search domain or client" style="max-width:240px"></div>
+      <div class="bb np tbl-wrap"><table><thead><tr><th>Time</th><th>Type</th><th>Domain</th><th>Client</th><th>Status</th><th class="n">Reply</th><th></th></tr></thead><tbody id="tQ"></tbody></table></div></div>
+  </section>
+
+  <!-- adlists -->
+  <section class="page" id="p-adlists">
+    <h1>Adlists <small>blocklists that are downloaded and merged automatically</small></h1>
+    <div class="row r2">
+      <div class="box primary"><div class="bh"><h3>Add a new adlist</h3></div><div class="bb">
+        <div class="fr"><input type="text" id="aUrl" placeholder="https://… (Adblock Plus, hosts or plain domain list)"><button class="btn" id="aAdd">Add</button></div>
+        <p class="hint">Suggestions: <a href="#" class="sugg" data-u="https://raw.githubusercontent.com/sjhgvr/oisd/main/oisd_big.txt">OISD Big</a> &middot;
+        <a href="#" class="sugg" data-u="https://raw.githubusercontent.com/sjhgvr/oisd/main/oisd_small.txt">OISD Small</a> &middot;
+        <a href="#" class="sugg" data-u="https://raw.githubusercontent.com/hagezi/dns-blocklists/main/wildcard/light-onlydomains.txt">Hagezi Light</a> &middot;
+        <a href="#" class="sugg" data-u="https://raw.githubusercontent.com/StevenBlack/hosts/master/hosts">StevenBlack</a>.
+        Total capacity: <b id="aCap"></b> unique domains; overlapping entries are counted once.</p></div></div>
+      <div class="box success"><div class="bh"><h3>Update Gravity</h3><button class="btn g" id="gRun">Update now</button><button class="btn d" id="gForce" title="Download everything even if unchanged">Force</button></div>
+        <div class="bb"><div class="hint" id="gInfo"></div><div class="prog" id="gProg" style="display:none"><i></i></div><div class="console" id="gLog"></div></div></div>
+    </div>
+    <div class="box primary"><div class="bh"><h3>Configured adlists</h3></div><div class="bb np tbl-wrap"><table>
+      <thead><tr><th>Enabled</th><th>Address</th><th class="n">Domains</th><th>Updated</th><th>Status</th><th></th></tr></thead><tbody id="tA"></tbody></table></div></div>
+  </section>
+
+  <!-- domains -->
+  <section class="page" id="p-domains">
+    <h1>Domains <small>your own allow and deny lists (they cover subdomains too)</small></h1>
+    <div class="box primary"><div class="bb">
+      <div class="tabs"><button data-l="deny" class="act">Deny list (always block)</button><button data-l="allow">Allow list (never block)</button></div>
+      <div class="fr"><textarea id="dIn" placeholder="example.com — one or more domains, separated by spaces or new lines"></textarea><button class="btn" id="dAdd">Add</button></div>
+      <p class="hint">The allow list wins over everything: use it to fix a site that an adlist breaks.</p>
+      <div class="tbl-wrap"><table><thead><tr><th>Domain</th><th></th></tr></thead><tbody id="tD"></tbody></table></div></div></div>
+  </section>
+
+  <!-- network -->
+  <section class="page" id="p-network">
+    <h1>Network <small>devices that used this DNS server since boot</small></h1>
+    <div class="box primary"><div class="bb np tbl-wrap"><table><thead><tr><th>IP address</th><th>Name</th><th class="n">Queries</th><th class="n">Blocked</th><th class="n">%</th><th>Last seen</th></tr></thead><tbody id="tN"></tbody></table></div></div>
+  </section>
+
+  <!-- settings -->
+  <section class="page" id="p-settings">
+    <h1>Settings</h1>
+    <div class="row r2">
+      <div class="box primary"><div class="bh"><h3>System</h3></div><div class="bb"><dl class="kv" id="sys"></dl></div></div>
+      <div class="box primary"><div class="bh"><h3>DNS</h3></div><div class="bb">
+        <div class="fld"><label>Upstream DNS 1</label><input type="text" id="sUp1"></div>
+        <div class="fld"><label>Upstream DNS 2 <span class="hint">(used when 1 doesn't answer; may be empty)</span></label><input type="text" id="sUp2"></div>
+        <p class="hint">Quad9 9.9.9.9 / 149.112.112.112 &middot; Cloudflare 1.1.1.1 / 1.0.0.1 &middot; Google 8.8.8.8 / 8.8.4.4</p>
+        <div class="fld"><label>Check adlists every (hours)</label><input type="number" id="sIvh" min="1" max="720"></div>
+        <label class="chk"><input type="checkbox" id="sDoh">Block browser DNS-over-HTTPS and iCloud Private Relay (so devices keep using this filter)</label>
+        <label class="chk"><input type="checkbox" id="sLed">Flash the blue LED on every blocked query</label>
+        <button class="btn" id="sDnsSave">Save</button></div></div>
+    </div>
+    <div class="row r2">
+      <div class="box warning"><div class="bh"><h3>Network</h3></div><div class="bb">
+        <label class="chk"><input type="checkbox" id="sStatic">Use a fixed IP address (otherwise DHCP)</label>
+        <div id="sStaticF"><div class="fld"><label>IP address</label><input type="text" id="sIp"></div>
+        <div class="fld"><label>Gateway</label><input type="text" id="sGw"></div><div class="fld"><label>Subnet mask</label><input type="text" id="sMask"></div></div>
+        <p class="hint">Saving reboots the board.</p><button class="btn y" id="sNetSave">Save and reboot</button></div></div>
+      <div class="box danger"><div class="bh"><h3>Security &amp; actions</h3></div><div class="bb">
+        <div class="fld"><label>Dashboard password <span class="hint" id="pwState"></span></label><div class="fr"><input type="password" id="sPw" placeholder="new password (empty = no password)" autocomplete="new-password"><button class="btn" id="sPwSave">Set</button></div></div>
+        <div class="fr" style="margin-top:14px"><button class="btn d" id="aFlush">Clear statistics</button><button class="btn y" id="aReboot">Reboot</button><button class="btn r" id="aForget">Forget WiFi</button></div></div></div>
+    </div>
+  </section>
+</div>
+<div class="tip" id="tip"></div><div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const fmt=n=>Number(n||0).toLocaleString();
+const C={ok:'#00a65a',bl:'#dd4b39',grey:'#999'};
+const PAL=['#3c8dbc','#00a65a','#f39c12','#dd4b39','#605ca8','#00c0ef','#d81b60','#39cccc','#ff851b','#001f3f','#85144b','#777'];
+const ST=[['OK (forwarded)','l-ok'],['OK (cache)','l-cache'],['OK (allow list)','l-al'],['OK (local)','l-ok'],['Blocked (gravity)','l-bl'],['Blocked (deny list)','l-bl'],['Blocked (DoH/relay)','l-bl'],['SERVFAIL','l-fail'],['waiting','l-wait']];
+const isBl=s=>s>=4&&s<=6;
+let S={},page='',dLst='deny',authed=true,names={};
+function el(t,a,...k){const e=document.createElement(t);if(a)for(const x in a){if(x==='cls')e.className=a[x];else if(x==='text')e.textContent=a[x];else if(x.startsWith('on'))e[x]=a[x];else e.setAttribute(x,a[x]);}for(const c of k)if(c!=null)e.append(c);return e}
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),3200)}
+const ago=s=>s<60?s+' s':s<3600?Math.floor(s/60)+' min':s<86400?Math.floor(s/3600)+' h':Math.floor(s/86400)+' d';
+const dur=s=>{const d=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60);return(d?d+'d ':'')+h+'h '+m+'m'};
+const when=t=>t?new Date(t*1000).toLocaleString():'never';
+async function api(path,opt){
+  const r=await fetch(path,opt);
+  if(r.status===401){authed=false;show('login');throw new Error('auth')}
+  return r;
+}
+async function getJ(p){return (await api(p)).json()}
+async function post(p,data){
+  const r=await api(p,{method:'POST',headers:{'X-Requested-With':'c3','Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams(data||{})});
+  const t=await r.text(); if(!r.ok) throw new Error(t||r.statusText); return t;
+}
+async function act(p,data,ok){try{const t=await post(p,data);toast(ok||t);return true}catch(e){if(e.message!=='auth')toast('Error: '+e.message);return false}}
+
+/* ---------- layout ---------- */
+$('burger').onclick=()=>{if(innerWidth<=760)document.body.classList.toggle('menu-open');else document.body.classList.toggle('collapsed');setTimeout(redraw,220)};
+$('disBtn').onclick=()=>{ if(S.on===false){act('/api/blocking',{sec:0},'Blocking enabled').then(loadSummary);return}
+  $('disSub').classList.toggle('open');$('disChev').classList.toggle('r')};
+document.querySelectorAll('#disSub button').forEach(b=>b.onclick=()=>{let s=b.dataset.sec;
+  if(s==='custom'){const m=prompt('Disable blocking for how many minutes?','15');if(!m||isNaN(+m))return;s=Math.round(+m*60)}
+  $('disSub').classList.remove('open');$('disChev').classList.remove('r');
+  act('/api/blocking',{sec:s},'Blocking disabled').then(loadSummary)});
+$('gravBtn').onclick=()=>{location.hash='#adlists';runGravity(false)};
+$('logout').onclick=async()=>{await post('/api/logout').catch(()=>{});authed=false;show('login')};
+function show(p){
+  if(!authed)p='login';
+  page=p;document.querySelectorAll('.page').forEach(x=>x.classList.toggle('show',x.id==='p-'+p));
+  document.querySelectorAll('.menu a').forEach(a=>a.classList.toggle('act',a.dataset.p===p));
+  document.body.classList.remove('menu-open');
+  if(p==='login'){setTimeout(()=>$('pw').focus(),50);return}
+  refreshPage(true);
+}
+addEventListener('hashchange',()=>show(location.hash.slice(1)||'dashboard'));
+$('loginForm').onsubmit=async e=>{e.preventDefault();
+  try{await post('/api/login',{pw:$('pw').value});authed=true;$('pw').value='';$('loginMsg').textContent='';show(location.hash.slice(1)||'dashboard');loadSummary()}
+  catch(x){$('loginMsg').textContent=x.message}};
+
+/* ---------- charts ---------- */
+function canvasCtx(cv,h){const r=devicePixelRatio||1,w=cv.clientWidth;h=h||cv.clientHeight;cv.width=w*r;cv.height=h*r;const c=cv.getContext('2d');c.setTransform(r,0,0,r,0,0);return [c,w,h]}
+const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+let H=null;
+function drawHist(){
+  const cv=$('cHist');if(!H||!cv.clientWidth)return;
+  const [c,w,h]=canvasCtx(cv);c.clearRect(0,0,w,h);
+  const n=H.ok.length,padL=38,padB=22,cw=w-padL-6,ch=h-padB-8;
+  let max=1;for(let i=0;i<n;i++)max=Math.max(max,H.ok[i]+H.bl[i]);
+  const step=Math.pow(10,Math.floor(Math.log10(max)));let top=Math.ceil(max/step)*step;if(top/step>6)top=Math.ceil(max/(2*step))*2*step;
+  c.font='11px sans-serif';c.fillStyle=css('--dim');c.strokeStyle=css('--line');c.lineWidth=1;c.textAlign='right';
+  for(let g=0;g<=4;g++){const y=8+ch-ch*g/4;c.beginPath();c.moveTo(padL,y+.5);c.lineTo(w-6,y+.5);c.stroke();c.fillText(fmt(Math.round(top*g/4)),padL-5,y+4)}
+  const bw=cw/n;c.textAlign='center';
+  for(let i=0;i<n;i++){const x=padL+i*bw,ho=ch*H.ok[i]/top,hb=ch*H.bl[i]/top;
+    c.fillStyle=C.ok;c.fillRect(x+.5,8+ch-ho-hb,Math.max(1,bw-1),ho);c.fillStyle=C.grey;c.fillRect(x+.5,8+ch-hb,Math.max(1,bw-1),hb);
+    const t=H.now-(n-1-i)*H.slot; if(H.real){const d=new Date(t*1000);if(d.getMinutes()<10&&d.getHours()%3===0){c.fillStyle=css('--dim');c.fillText(String(d.getHours()).padStart(2,'0')+':00',x+bw/2,h-6)}}}
+  if(!H.real){c.fillStyle=css('--dim');c.fillText('(clock not synced yet: last 24 h of uptime)',padL+cw/2,h-6)}
+  cv.onmousemove=e=>{const r=cv.getBoundingClientRect(),i=Math.floor((e.clientX-r.left-padL)/bw);const tip=$('tip');
+    if(i<0||i>=n){tip.style.display='none';return}
+    const t=H.now-(n-1-i)*H.slot,s=Math.floor(t/H.slot)*H.slot;
+    const lab=H.real?new Date(s*1000).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})+' – '+new Date((s+H.slot)*1000).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}):'';
+    tip.textContent=(lab?lab+':  ':'')+'permitted '+fmt(H.ok[i])+',  blocked '+fmt(H.bl[i]);tip.style.display='block';tip.style.left=Math.min(e.clientX+12,innerWidth-260)+'px';tip.style.top=(e.clientY-36)+'px'};
+  cv.onmouseleave=()=>$('tip').style.display='none';
+}
+function doughnut(cv,vals,labels,colors,legendEl){
+  const [c,w,h]=canvasCtx(cv,170);c.clearRect(0,0,w,h);
+  const tot=vals.reduce((a,b)=>a+b,0),cx=w/2,cy=h/2,R=Math.min(w,h)/2-4;let a=-Math.PI/2;
+  if(!tot){c.strokeStyle=css('--line2');c.lineWidth=R*.45;c.beginPath();c.arc(cx,cy,R*.77,0,7);c.stroke()}
+  vals.forEach((v,i)=>{if(!v)return;const b=a+v/tot*Math.PI*2;c.beginPath();c.moveTo(cx,cy);c.arc(cx,cy,R,a,b);c.closePath();c.fillStyle=colors[i];c.fill();a=b});
+  c.globalCompositeOperation='destination-out';c.beginPath();c.arc(cx,cy,R*.55,0,7);c.fill();c.globalCompositeOperation='source-over';
+  legendEl.replaceChildren(...vals.map((v,i)=>v||i<4?el('li',null,el('i',{style:'background:'+colors[i]}),el('span',{text:labels[i]}),el('span',{cls:'v',text:tot?(100*v/tot).toFixed(1)+'%':'0%'})):null).filter(Boolean));
+}
+let T=null;
+function drawTop(){
+  if(!T)return;
+  doughnut($('cTypes'),T.types,['A (IPv4)','AAAA (IPv6)','HTTPS','SVCB','PTR','TXT','SRV','MX','CNAME','NS','SOA','other'],PAL,$('lTypes'));
+  const upl=['blocklist','cache',S.up1||'upstream 1',S.up2||'upstream 2','local','no answer'];
+  doughnut($('cUps'),T.ups,upl,['#999','#3c8dbc','#00a65a','#f39c12','#605ca8','#dd4b39'],$('lUps'));
+}
+function barCell(v,max,color){return el('td',null,el('div',{cls:'bar'},el('i',{style:'width:'+(max?Math.max(2,100*v/max):0)+'%;background:'+color})))}
+function domRow(d,n,max,color,list){
+  return el('tr',null,el('td',{cls:'dom',text:d}),el('td',{cls:'n',text:fmt(n)}),barCell(n,max,color));
+}
+function cliName(ip,nm){return nm?nm+' ('+ip+')':ip}
+function fillTop(){
+  if(!T)return;
+  const tq=S.q||1;
+  $('tPd').replaceChildren(...(T.pd.length?T.pd.map(r=>domRow(r[0],r[1],T.pd[0][1],C.ok)):[el('tr',null,el('td',{colspan:3,cls:'hint',text:'No data yet'}))]));
+  $('tBd').replaceChildren(...(T.bd.length?T.bd.map(r=>domRow(r[0],r[1],T.bd[0][1],C.bl)):[el('tr',null,el('td',{colspan:3,cls:'hint',text:'Nothing blocked yet'}))]));
+  const ct=T.cl.slice(0,10),cb=T.cl.filter(c=>c[3]).sort((a,b)=>b[3]-a[3]).slice(0,10);
+  $('tCt').replaceChildren(...ct.map(c=>el('tr',null,el('td',{cls:'dom',text:cliName(c[0],c[1])}),el('td',{cls:'n',text:fmt(c[2])}),barCell(c[2],ct[0][2],'#3c8dbc'))));
+  $('tCb').replaceChildren(...(cb.length?cb.map(c=>el('tr',null,el('td',{cls:'dom',text:cliName(c[0],c[1])}),el('td',{cls:'n',text:fmt(c[3])}),barCell(c[3],cb[0][3],C.bl))):[el('tr',null,el('td',{colspan:3,cls:'hint',text:'Nothing blocked yet'}))]));
+}
+function redraw(){if(page==='dashboard'){drawHist();drawTop()}}
+addEventListener('resize',()=>{clearTimeout(redraw._h);redraw._h=setTimeout(redraw,120)});
+
+/* ---------- summary (header, sidebar, boxes) ---------- */
+async function loadSummary(){
+  let j;try{j=await getJ('/api/summary')}catch(e){if(e.message!=='auth'){$('sState').replaceChildren(el('i',{cls:'dot off'}),'Offline')}return}
+  S=j;authed=true;
+  $('logoutLi').style.display=j.pw?'':'none';
+  $('mHost').textContent=j.host+'  ·  '+j.ip;$('mTemp').textContent='Temp '+j.temp+' °C';$('mHeap').textContent='Free RAM '+Math.round(j.heap/1024)+' KB';
+  $('sState').replaceChildren(el('i',{cls:'dot'+(j.on?'':' off')}),j.on?'Active':(j.resume?'Disabled ('+ago(j.resume)+')':'Blocking disabled'));
+  $('sLoad').textContent=j.gr?'Updating gravity…':'Up '+dur(j.up);
+  $('disLbl').textContent=j.on?'Disable Blocking':'Enable Blocking';$('disChev').style.display=j.on?'':'none';
+  $('kQ').textContent=fmt(j.q);$('kB').textContent=fmt(j.b);$('kP').textContent=(j.q?(100*j.b/j.q):0).toFixed(1)+'%';$('kD').textContent=fmt(j.dom);
+  $('kQf').textContent=j.clients+' client'+(j.clients==1?'':'s')+' · cache '+(j.cache[2]+j.cache[3]?Math.round(100*j.cache[2]/(j.cache[2]+j.cache[3])):0)+'% hits';
+  $('kDf').textContent=j.gr?'updating now…':(j.gtime?'updated '+when(j.gtime):'Manage adlists');
+  const al=[];
+  if(!j.dom&&!j.gr)al.push(['w','No blocklist loaded yet. It downloads automatically; you can also click "Update Gravity".']);
+  if(!j.on)al.push(['e','Blocking is disabled'+(j.resume?' for another '+ago(j.resume):'')+'.']);
+  if(j.crash)al.push(['w','The board restarted after a crash: '+j.crash+'  (see Settings → System)']);
+  if(!j.pw)al.push(['i','No dashboard password set. Anyone on your network can change settings (Settings → Security).']);
+  $('alerts').replaceChildren(...al.map(a=>el('div',{cls:'alert '+a[0],text:a[1]})));
+  if(page==='settings')fillSys();
+}
+function fillSys(){
+  const j=S,kv=[['Firmware','C3 AdBlock v'+j.ver],['Uptime',dur(j.up)],['IP address',j.ip],['Hostname',j.host+'.local / '+j.host+'.lan'],['WiFi',j.ssid+' ('+j.rssi+' dBm)'],
+   ['Free RAM',Math.round(j.heap/1024)+' KB (lowest '+Math.round(j.minheap/1024)+' KB)'],['Chip temperature',j.temp+' °C'],['Clock',j.time?new Date(j.time*1000).toLocaleString():'not synced'],
+   ['Blocklist',fmt(j.dom)+' domains (capacity ~'+fmt(j.cap)+')'],['DNS cache',j.cache[0]+'/'+j.cache[1]+' entries, '+fmt(j.cache[2])+' hits'],['In flight',j.pend+' upstream queries'],['Boot',j.boot]];
+  if(j.crash)kv.push(['Last crash',j.crash]);
+  $('sys').replaceChildren(...kv.flatMap(x=>[el('dt',{text:x[0]}),el('dd',{text:x[1]})]));
+}
+
+/* ---------- pages ---------- */
+async function loadDash(){
+  try{const [h,t]=await Promise.all([getJ('/api/history'),getJ('/api/top')]);H=h;T=t;
+    $('histNote').textContent=h.real?'10-minute intervals':'';drawHist();drawTop();fillTop()}catch(e){}
+}
+let Q=null;
+async function loadQueries(){try{Q=await getJ("/api/queries?n=150");names=Q.names||{};renderQueries()}catch(e){}}
+function renderQueries(){
+  if(!Q)return;const f=$('qFilter').value,s=$('qSearch').value.trim().toLowerCase();
+  const rows=[];
+  for(const q of Q.q){
+    const [t,type,d,ip,st,ms,up]=q;const bl=isBl(st);
+    if(f==='blocked'&&!bl||f==='ok'&&bl)continue;
+    const nm=names[ip]||'';
+    if(s&&!(d.includes(s)||ip.includes(s)||nm.includes(s)))continue;
+    const lab=ST[st]||['?','l-wait'];
+    const via=st===0||st===2?(up===2?Q.up2:Q.up1):'';
+    rows.push(el('tr',null,
+      el('td',{cls:'mono',text:Q.real?new Date(t*1000).toLocaleTimeString():'+'+dur(t)}),
+      el('td',{text:type}),el('td',{cls:'dom',text:d}),el('td',{cls:'dom',text:nm?nm+' ('+ip+')':ip}),
+      el('td',null,el('span',{cls:'lbl '+lab[1],text:lab[0],title:via?'answered by '+via:''})),
+      el('td',{cls:'n',text:st===8?'':ms+' ms'}),
+      el('td',null,bl&&st!==6?el('button',{cls:'btn xs g',text:'Allow',onclick:()=>act('/api/domain',{list:'allow',op:'add',d:d})}):
+                   !bl&&st!==3?el('button',{cls:'btn xs r',text:'Block',onclick:()=>act('/api/domain',{list:'deny',op:'add',d:d})}):null)));
+    if(rows.length>=150)break;
+  }
+  $('tQ').replaceChildren(...(rows.length?rows:[el('tr',null,el('td',{colspan:7,cls:'hint',text:'No queries yet. Point a device (or your router\'s DHCP DNS setting) at '+(S.ip||'this board')+'.'}))]));
+}
+$('qFilter').onchange=renderQueries;$('qSearch').oninput=renderQueries;
+
+let L=null;
+async function loadLists(){
+  try{L=await getJ('/api/lists')}catch(e){return}
+  $('aCap').textContent='~'+fmt(L.cap);
+  $('tA').replaceChildren(...L.adl.map((a,i)=>el('tr',null,
+    el('td',null,el('input',{type:'checkbox',...(a.on?{checked:''}:{}),onchange:()=>act('/api/adlist',{op:'toggle',i:i}).then(loadLists)})),
+    el('td',{cls:'dom',text:a.url}),el('td',{cls:'n',text:a.dom?fmt(a.dom):''}),el('td',{text:a.upd?when(a.upd):''}),
+    el('td',null,el('span',{cls:'lbl '+(a.st==='ok'?'l-ok':a.st.startsWith('error')?'l-bl':'l-wait'),text:a.st==='ok'?'OK':a.st})),
+    el('td',null,el('button',{cls:'btn xs r',text:'Delete',onclick:()=>{if(confirm('Delete this adlist?\n'+a.url))act('/api/adlist',{op:'del',i:i}).then(loadLists)}})))));
+  if(!L.adl.length)$('tA').replaceChildren(el('tr',null,el('td',{colspan:6,cls:'hint',text:'No adlists. Add one above.'})));
+  $('gLog').textContent=L.log.length?L.log.join('\n'):'Not run since boot.';$('gLog').scrollTop=1e9;
+  $('gRun').disabled=$('gForce').disabled=L.gr;
+  $('gProg').style.display=L.gr?'block':'none';
+  $('gInfo').textContent=L.gr?'Running… '+fmt(Math.round(L.bytes/1024))+' KB downloaded. DNS keeps working meanwhile.':
+    (fmt(L.dom)+' unique domains blocked · last build: '+when(L.gtime)+(S.next?' · next check in '+ago(S.next):''));
+  if(L.gr){$('gProg').firstChild.style.width=Math.min(95,L.bytes/52000)+'%';clearTimeout(loadLists._h);loadLists._h=setTimeout(()=>{if(page==='adlists')loadLists()},1500)}
+  renderDomains();
+}
+async function runGravity(force){if(await act('/api/gravity',force?{force:1}:{},'Gravity update started'))setTimeout(loadLists,400)}
+$('gRun').onclick=()=>runGravity(false);$('gForce').onclick=()=>runGravity(true);
+$('aAdd').onclick=async()=>{const u=$('aUrl').value.trim();if(!u)return;if(await act('/api/adlist',{op:'add',url:u})){$('aUrl').value='';loadLists()}};
+document.querySelectorAll('.sugg').forEach(a=>a.onclick=e=>{e.preventDefault();$('aUrl').value=a.dataset.u});
+
+function renderDomains(){
+  if(!L)return;const list=L[dLst]||[];
+  $('tD').replaceChildren(...(list.length?list.map(d=>el('tr',null,el('td',{cls:'dom',text:d}),el('td',{style:'text-align:right'},el('button',{cls:'btn xs r',text:'Remove',onclick:()=>act('/api/domain',{list:dLst,op:'del',d:d}).then(loadLists)})))):
+    [el('tr',null,el('td',{colspan:2,cls:'hint',text:'Empty'}))]));
+}
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{dLst=b.dataset.l;document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('act',x===b));renderDomains()});
+$('dAdd').onclick=async()=>{const v=$('dIn').value.trim();if(!v)return;if(await act('/api/domain',{list:dLst,op:'add',d:v})){$('dIn').value='';loadLists()}};
+
+async function loadNetwork(){
+  try{const t=await getJ('/api/top');T=t;
+    $('tN').replaceChildren(...(t.cl.length?t.cl.map(c=>el('tr',null,el('td',{cls:'mono',text:c[0]}),el('td',{text:c[1]||'—'}),el('td',{cls:'n',text:fmt(c[2])}),el('td',{cls:'n',text:fmt(c[3])}),
+      el('td',{cls:'n',text:c[2]?(100*c[3]/c[2]).toFixed(1):'0'}),el('td',{text:ago(c[4])+' ago'}))):[el('tr',null,el('td',{colspan:6,cls:'hint',text:'No clients yet'}))]))}catch(e){}
+}
+async function loadSettings(){
+  fillSys();
+  try{const s=await getJ('/api/settings');
+    $('sUp1').value=s.up1;$('sUp2').value=s.up2;$('sIvh').value=s.ivh;$('sDoh').checked=s.doh;$('sLed').checked=s.led;
+    $('sStatic').checked=s.static;$('sIp').value=s.ip;$('sGw').value=s.gw;$('sMask').value=s.mask;$('sStaticF').style.display=s.static?'':'none';
+    $('pwState').textContent=s.pw?'(set)':'(not set)'}catch(e){}
+}
+$('sStatic').onchange=()=>$('sStaticF').style.display=$('sStatic').checked?'':'none';
+$('sDnsSave').onclick=()=>act('/api/settings',{what:'dns',up1:$('sUp1').value,up2:$('sUp2').value,ivh:$('sIvh').value,doh:$('sDoh').checked?1:0,led:$('sLed').checked?1:0});
+$('sNetSave').onclick=()=>{if(confirm('Save network settings and reboot?'))act('/api/settings',{what:'net',static:$('sStatic').checked?1:0,ip:$('sIp').value,gw:$('sGw').value,mask:$('sMask').value})};
+$('sPwSave').onclick=async()=>{if(await act('/api/settings',{what:'pw',pw:$('sPw').value})){$('sPw').value='';loadSummary();loadSettings()}};
+$('aFlush').onclick=()=>{if(confirm('Clear all statistics and the query log?'))act('/api/settings',{what:'stats'}).then(()=>refreshPage(true))};
+$('aReboot').onclick=()=>{if(confirm('Reboot the board?'))act('/api/reboot')};
+$('aForget').onclick=()=>{if(confirm('Forget the WiFi network? The board reboots into its setup hotspot "C3-AdBlock-…".'))act('/api/forgetwifi')};
+
+function refreshPage(first){
+  if(page==='dashboard')loadDash();else if(page==='queries')loadQueries();else if(page==='adlists'||page==='domains'){if(first||!L||!L.gr)loadLists()}
+  else if(page==='network')loadNetwork();else if(page==='settings'&&first)loadSettings();
+}
+setInterval(()=>{if(!authed||document.hidden)return;loadSummary();refreshPage(false)},5000);
+loadSummary().then(()=>show(location.hash.slice(1)||'dashboard'));
+</script>
+</body>
+</html>
