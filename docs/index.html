@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AdBlock-C3 web installer</title>
+<meta property="og:title" content="AdBlock-C3: Pi-hole style DNS ad blocker for the ESP32-C3 SuperMini">
+<meta property="og:image" content="https://badwordz.github.io/AdBlock-C3/assets/social-preview.png">
+<script type="module" src="vendor/esp-web-tools/install-button.js"></script>
+<style>
+  :root { --a:#00c0ef; --g:#00a65a; --t:#e6e8eb; --m:#9aa4ae; }
+  * { box-sizing:border-box; }
+  body { margin:0; min-height:100vh; color:var(--t); font:16px/1.55 system-ui,"Segoe UI",Arial,sans-serif;
+         background:radial-gradient(900px 480px at 50% 0,#0f3247 0,transparent 70%),#070a0d; }
+  main { max-width:900px; margin:0 auto; padding:40px 16px 56px; }
+  h1 { margin:0; font-size:clamp(34px,7vw,54px); letter-spacing:-.5px; } h1 span { color:var(--a); }
+  h1 + p { margin:4px 0 28px; color:var(--m); }
+  section { background:#11161b; border:1px solid #232c34; border-radius:14px; padding:20px; margin:16px 0; }
+  h2 { margin:0 0 12px; font-size:19px; }
+  ol,ul { margin:0; padding-left:20px; } li { margin:3px 0; } a { color:#5fd4f5; }
+  esp-web-install-button button { width:100%; background:var(--g); color:#fff; border:0; border-radius:10px; padding:14px;
+         font:700 16px system-ui,"Segoe UI",Arial,sans-serif; cursor:pointer; margin-top:16px; }
+  esp-web-install-button button:hover { background:#00bd67; } button:focus-visible { outline:3px solid #fff; outline-offset:2px; }
+  .shots { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:10px; }
+  .shots img { width:100%; border-radius:8px; border:1px solid #2c3640; display:block; }
+  .note { color:var(--m); font-size:14px; } .note:not(section) { margin:14px 0 0; }
+  code { background:#1b232a; padding:1px 6px; border-radius:4px; font-size:14px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>AdBlock <span>C3</span></h1>
+  <p>Pi-hole style DNS ad blocker for the ESP32-C3 SuperMini (4 MB)</p>
+
+  <section>
+    <h2>Install from your browser</h2>
+    <ol>
+      <li>Connect the ESP32-C3 SuperMini to your computer with a USB data cable.</li>
+      <li>Open this page in Chrome or Edge on a desktop computer.</li>
+      <li>Click <b>Install</b>, pick the serial port (often &ldquo;USB JTAG/serial debug unit&rdquo;) and let it erase the board.</li>
+    </ol>
+    <esp-web-install-button manifest="manifest.json">
+      <button slot="activate">Install AdBlock-C3</button>
+      <span slot="unsupported">Use Chrome or Edge on a desktop computer.</span>
+      <span slot="not-allowed">Web Serial needs a secure (https) page.</span>
+    </esp-web-install-button>
+    <p class="note">The firmware contains no Wi-Fi credentials and no blocklist; both are set up on the board itself. Flashing does not start? Hold BOOT, tap RESET, release BOOT and click Install again.</p>
+  </section>
+
+  <section>
+    <h2>First start</h2>
+    <ol>
+      <li>Join the open Wi-Fi network <code>C3-AdBlock-XXXX</code>. The setup page opens by itself (or browse to <code>192.168.4.1</code>).</li>
+      <li>Pick your 2.4 GHz network, enter the password and choose DHCP or a fixed IP address.</li>
+      <li>The board restarts, joins your network and downloads OISD Big (about 219,000 domains), usually in under a minute.</li>
+      <li>Open <code>http://adblock.local</code> and set the board's IP address as the only DNS server in your router.</li>
+    </ol>
+  </section>
+
+  <section>
+    <h2>Dashboard</h2>
+    <div class="shots">
+      <img src="assets/dashboard.png" alt="Dashboard with query counters, 24-hour chart and top lists">
+      <img src="assets/queries.png" alt="Query log with allow and block buttons">
+      <img src="assets/adlists.png" alt="Adlists page with live gravity update log">
+      <img src="assets/settings.png" alt="Settings page">
+    </div>
+    <p class="note">Screenshots made with sample data.</p>
+  </section>
+
+  <section class="note">
+    Source, manual and license: <a href="https://github.com/Badwordz/AdBlock-C3">github.com/Badwordz/AdBlock-C3</a> &middot;
+    <a href="https://discord.gg/crHrDhnBtG">Discord</a><br>
+    Not affiliated with Pi-hole or OISD. Blocklists are downloaded from their publishers at runtime. The installer bundles ESP Web Tools (Apache-2.0).
+  </section>
+</main>
+</body>
+</html>
