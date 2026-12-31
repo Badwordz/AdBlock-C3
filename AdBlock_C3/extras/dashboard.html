@@ -4,145 +4,107 @@
 <meta charset="utf-8">
 <meta name="color-scheme" content="dark">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>C3 AdBlock</title>
+<title>AdBlock-C3</title>
 <style>
-:root{--hdr:#3c8dbc;--hdr2:#367fa9;--side:#222d32;--side2:#1a2226;--sidefg:#b8c7ce;--bg:#ecf0f5;--card:#fff;--fg:#333;--dim:#777;--line:#f4f4f4;--line2:#ddd;--in:#fff;
---green:#00a65a;--aqua:#00c0ef;--yellow:#f39c12;--red:#dd4b39;--blue:#3c8dbc;--grey:#999}
-:root.dark{--bg:#1e2227;--card:#272c33;--fg:#d5d9de;--dim:#8f99a5;--line:#30363e;--line2:#3a414b;--in:#1f2329;--side:#16191d;--side2:#111316;--hdr:#2b5f80;--hdr2:#254f6b}
+:root{color-scheme:dark;--bg:#0b0f17;--card:#131a26;--card2:#182131;--line:#1e2940;--line2:#243049;--in:#0c121d;--fg:#e6edf7;--dim:#8a97ad;--blue:#38bdf8;--violet:#a78bfa;--green:#34d399;--yellow:#fbbf24;--red:#f87171;--orange:#fb923c;--grad:linear-gradient(90deg,#0ea5e9,#6366f1)}
 *{box-sizing:border-box}
-html,body{margin:0;height:100%}
-body{font:14px/1.42857 "Source Sans Pro","Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--fg)}
+html,body{margin:0;min-height:100%}
+body{font:14px/1.5 Inter,"Segoe UI",system-ui,Roboto,sans-serif;color:var(--fg);background:radial-gradient(1100px 600px at 8% -10%,#16223a 0,transparent 60%),radial-gradient(900px 500px at 100% 0,#241a3d 0,transparent 55%),var(--bg);background-attachment:fixed}
 a{color:var(--blue);text-decoration:none}
-svg.i{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:-3px;flex:none}
-/* header */
-.top{position:fixed;top:0;left:0;right:0;height:50px;display:flex;z-index:20;background:var(--hdr);color:#fff}
-.logo{width:230px;background:var(--hdr2);display:flex;align-items:center;gap:8px;padding:0 15px;font-size:19px;font-weight:300;color:#fff}
-.logo b{font-weight:700}
-.logo svg{width:26px;height:26px}
-.burger{background:none;border:0;color:#fff;padding:0 15px;cursor:pointer;display:flex;align-items:center}
-.burger svg{width:20px;height:20px}
-.top .sp{flex:1}
-.top .meta{display:flex;align-items:center;gap:16px;padding:0 16px;font-size:13px;white-space:nowrap}
-.top .meta span{opacity:.9}
-/* sidebar */
-.side{position:fixed;top:50px;bottom:0;left:0;width:230px;background:var(--side);color:var(--sidefg);overflow-y:auto;z-index:15;transition:transform .2s}
-.panel{display:flex;gap:10px;align-items:center;padding:12px 14px}
-.panel .av{width:42px;height:42px;border-radius:50%;background:#2c3b41;display:flex;align-items:center;justify-content:center;color:#fff}
-.panel .av svg{width:24px;height:24px}
-.panel .nm{color:#fff;font-weight:600}
-.panel .stt{font-size:12px;margin-top:3px;display:flex;flex-direction:column;gap:2px}
-.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;background:var(--green)}
-.dot.off{background:var(--red)}.dot.warn{background:var(--yellow)}
-.hdrlbl{background:var(--side2);color:#4b646f;font-size:12px;padding:10px 15px;letter-spacing:.03em}
-.menu{list-style:none;margin:0;padding:0}
-.menu a,.menu button{display:flex;align-items:center;gap:10px;width:100%;padding:12px 15px;color:var(--sidefg);background:none;border:0;border-left:3px solid transparent;font:inherit;text-align:left;cursor:pointer}
-.menu a:hover,.menu button:hover{color:#fff;background:var(--side2)}
-.menu a.act{color:#fff;background:var(--side2);border-left-color:var(--hdr)}
-.menu .sub{display:none;background:#2c3b41;list-style:none;margin:0;padding:3px 0}
-.menu .sub.open{display:block}
-.menu .sub button{padding:8px 15px 8px 38px;font-size:13px}
-.menu .chev{margin-left:auto;transition:transform .2s}.menu .chev.r{transform:rotate(90deg)}
-/* content */
-.wrap{margin-left:230px;padding:62px 15px 30px;min-height:100%;transition:margin .2s}
-body.collapsed .side{transform:translateX(-230px)}body.collapsed .wrap{margin-left:0}
-h1{font-size:24px;font-weight:400;margin:0 0 14px}h1 small{font-size:15px;color:var(--dim);margin-left:6px}
-.row{display:grid;gap:15px;margin-bottom:15px}
-.r4{grid-template-columns:repeat(4,1fr)}.r2{grid-template-columns:1fr 1fr}
-@media(max-width:1100px){.r4{grid-template-columns:1fr 1fr}}
-@media(max-width:760px){.r2{grid-template-columns:1fr}.r4{grid-template-columns:1fr 1fr;gap:10px}.sbox h3{font-size:24px}.sbox p{font-size:13px}.sbox .ic{display:none}.sbox .ft{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:3px 4px}.top .meta .opt{display:none}.side{transform:translateX(-230px)}.wrap{margin-left:0}body.menu-open .side{transform:none}.logo{width:auto}}
-/* small boxes */
-.sbox{position:relative;border-radius:2px;color:#fff;overflow:hidden;box-shadow:0 1px 1px rgba(0,0,0,.1);display:block}
-.sbox .in{padding:10px 12px 12px;position:relative;z-index:1}
-.sbox h3{font-size:38px;font-weight:700;margin:0;white-space:nowrap;font-variant-numeric:tabular-nums}
-.sbox p{margin:0;font-size:15px}
-.sbox .ic{position:absolute;right:12px;top:12px;opacity:.18}.sbox .ic svg{width:70px;height:70px;stroke-width:1.6}
-.sbox .ft{display:block;text-align:center;padding:3px 0;background:rgba(0,0,0,.1);color:rgba(255,255,255,.85);font-size:13px;position:relative;z-index:1}
-.bg-green{background:var(--green)}.bg-aqua{background:var(--aqua)}.bg-yellow{background:var(--yellow)}.bg-red{background:var(--red)}
-/* boxes */
-.box{background:var(--card);border-radius:3px;border-top:3px solid var(--line2);box-shadow:0 1px 1px rgba(0,0,0,.1);min-width:0}
-.box.primary{border-top-color:var(--blue)}.box.success{border-top-color:var(--green)}.box.danger{border-top-color:var(--red)}.box.warning{border-top-color:var(--yellow)}
-.bh{display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid var(--line)}
-.bh h3{font-size:18px;font-weight:400;margin:0;flex:1}
-.bb{padding:12px}
-.bb.np{padding:0}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+svg.i{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.top{position:sticky;top:0;z-index:20;background:#0b0f17e8;backdrop-filter:blur(10px);border-bottom:1px solid var(--line2)}
+.top>div{max-width:1180px;margin:0 auto;padding:9px 14px;display:flex;align-items:center;gap:14px}
+.logo{display:flex;align-items:center;gap:11px;color:var(--fg);min-width:200px}
+.logo svg{width:34px;height:38px;filter:drop-shadow(0 0 8px #38bdf855)}
+.logo b{display:block;white-space:nowrap;font-size:18px;line-height:1.2;background:linear-gradient(90deg,var(--blue),var(--violet));-webkit-background-clip:text;background-clip:text;color:transparent}
+.logo span{font-size:11px;color:var(--dim)}
+.menu{display:flex;gap:2px;margin:0 auto;overflow-x:auto;scrollbar-width:none}
+.menu a{padding:6px 12px;border-radius:99px;color:var(--dim);font-weight:600;font-size:13px;white-space:nowrap}
+.menu a:hover{color:var(--fg)}.menu a.act{color:var(--fg);background:#1a2438}
+.state{position:relative;min-width:200px;display:flex;justify-content:flex-end;gap:8px}
+.pill{font:inherit;font-size:12px;display:inline-flex;align-items:center;gap:7px;padding:5px 11px;border-radius:99px;border:1px solid var(--line2);background:#111827;color:var(--dim);cursor:pointer;white-space:nowrap}
+.pill:hover{color:var(--fg);border-color:#31436a}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green);margin-right:6px}
+.dot.off{background:var(--red);box-shadow:0 0 8px var(--red)}.dot.warn{background:var(--yellow);box-shadow:none}
+.sub{display:none;position:absolute;right:0;top:36px;list-style:none;margin:0;padding:6px;background:var(--card2);border:1px solid var(--line2);border-radius:12px;box-shadow:0 12px 34px #000a;min-width:190px}
+.sub.open{display:block}.sub button{display:block;width:100%;font:inherit;font-size:13px;text-align:left;background:none;border:0;border-radius:8px;color:var(--fg);padding:7px 10px;cursor:pointer}.sub button:hover{background:#243049}
+.wrap{max-width:1180px;margin:0 auto;padding:14px 14px 40px}
+h1{font-size:20px;font-weight:650;margin:6px 0 14px}h1 small{display:block;font-size:13px;font-weight:400;color:var(--dim)}
+h4{font-size:12.5px;font-weight:500;color:var(--dim);margin:14px 0 6px}
+.row{display:grid;gap:13px;margin-bottom:13px}
+.r5{grid-template-columns:repeat(5,1fr)}.r2{grid-template-columns:1fr 1fr}.r32{grid-template-columns:3fr 2fr}
+.box,.sbox{background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line2);border-radius:14px;box-shadow:0 6px 26px #0007;min-width:0;transition:border-color .2s}
+.box:hover,.sbox:hover{border-color:#31436a}
+.sbox{padding:14px;color:var(--fg);display:block}
+.sbox p,.bh h3{margin:0;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--dim)}
+.sbox h3{font-size:23px;font-weight:700;line-height:1.3;margin:7px 0 0;font-variant-numeric:tabular-nums;white-space:nowrap}
+.sbox .ft{font-size:12px;color:var(--dim)}
+.c-b{color:var(--blue)}.c-g{color:var(--green)}.c-o{color:var(--orange)}.c-v{color:var(--violet)}
+.bh{display:flex;align-items:center;gap:8px;padding:14px 14px 0;flex-wrap:wrap}.bh h3{flex:1}
+.bb{padding:12px 14px 14px}.bb.np{padding:8px 6px 8px}
 canvas{display:block;width:100%}
-.chart{position:relative;height:220px}.chart canvas{position:absolute;inset:0;width:100%;height:100%}
-.dn{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
-.dn canvas{width:170px;height:170px;flex:none}
+.chart{position:relative;height:210px}.chart canvas{position:absolute;inset:0;width:100%;height:100%}
+.dn{display:flex;align-items:center;gap:22px;flex-wrap:wrap}.dn canvas{width:150px;height:150px;flex:none}
 .legend{list-style:none;margin:0;padding:0;font-size:13px;flex:1;min-width:150px}
-.legend li{display:flex;align-items:center;gap:7px;padding:2px 0}
-.legend i{width:11px;height:11px;border-radius:2px;flex:none}
+.legend li{display:flex;align-items:center;gap:8px;padding:2px 0}.legend i{width:9px;height:9px;border-radius:2px;flex:none}
 .legend .v{margin-left:auto;color:var(--dim);font-variant-numeric:tabular-nums}
-.tip{position:fixed;pointer-events:none;background:rgba(0,0,0,.82);color:#fff;font-size:12px;padding:6px 9px;border-radius:3px;display:none;z-index:50;white-space:nowrap}
-/* tables */
+.key{display:flex;gap:14px;font-size:12px;color:var(--dim);margin-top:8px}.key i{display:inline-block;width:9px;height:9px;margin-right:5px}
+.tip{position:fixed;pointer-events:none;background:#0b0f17f2;border:1px solid var(--line2);font-size:12px;padding:6px 10px;border-radius:8px;display:none;z-index:50;white-space:nowrap}
 table{width:100%;border-collapse:collapse}
 th,td{padding:7px 8px;border-top:1px solid var(--line);text-align:left;vertical-align:middle}
-th{border-top:0;border-bottom:2px solid var(--line);font-weight:600;white-space:nowrap}
+th{border-top:0;font-size:12px;font-weight:500;color:var(--dim);white-space:nowrap}
 td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 .dom{word-break:break-all}
-.bar{height:7px;background:var(--line);border-radius:4px;overflow:hidden;min-width:60px}.bar i{display:block;height:100%}
-.tbl-wrap{overflow-x:auto}
-tr:hover td{background:rgba(127,127,127,.06)}
-.lbl{display:inline-block;padding:2px 7px;border-radius:3px;font-size:12px;font-weight:600;color:#fff;white-space:nowrap}
-.l-ok{background:var(--green)}.l-bl{background:var(--red)}.l-cache{background:var(--blue)}.l-wait{background:var(--grey)}.l-al{background:#605ca8}.l-fail{background:var(--yellow)}
-/* forms */
-input[type=text],input[type=password],input[type=number],textarea,select{font:inherit;color:var(--fg);background:var(--in);border:1px solid var(--line2);border-radius:2px;padding:6px 9px;width:100%}
+.bar{height:6px;background:#1c2639;border-radius:99px;overflow:hidden;min-width:60px}.bar i{display:block;height:100%;border-radius:99px}
+.tbl-wrap{overflow-x:auto}tr:hover td{background:#ffffff05}
+.lbl{display:inline-block;padding:1px 9px;border-radius:99px;font-size:11.5px;font-weight:600;white-space:nowrap;border:1px solid;color:var(--dim)}
+.l-ok{color:var(--green);background:#0c2a22;border-color:#17614a}.l-bl{color:var(--red);background:#2d1519;border-color:#6d2b31}.l-cache{color:var(--blue);background:#0c2434;border-color:#17506e}.l-al{color:var(--violet);background:#1f1a38;border-color:#483b7c}.l-fail,.l-wait{color:var(--yellow);background:#2a210c;border-color:#61491a}
+input[type=text],input[type=password],input[type=number],input[type=file],textarea,select{font:inherit;color:var(--fg);background:var(--in);border:1px solid var(--line2);border-radius:9px;padding:8px 10px;width:100%}
+input[type=checkbox]{accent-color:var(--blue);width:16px;height:16px;flex:none}
 textarea{min-height:70px;resize:vertical}
-.btn{font:inherit;border:1px solid transparent;border-radius:3px;padding:6px 12px;cursor:pointer;color:#fff;background:var(--blue);white-space:nowrap;display:inline-flex;align-items:center;gap:6px}
-.btn:hover{filter:brightness(.92)}.btn:disabled{opacity:.55;cursor:default}
-.btn.g{background:var(--green)}.btn.r{background:var(--red)}.btn.y{background:var(--yellow)}.btn.d{background:var(--in);color:var(--fg);border-color:var(--line2)}
-.btn.xs{padding:2px 8px;font-size:12px}
+.btn{font:inherit;font-weight:600;border:1px solid transparent;border-radius:9px;padding:8px 15px;cursor:pointer;color:#fff;background:var(--grad);white-space:nowrap}
+.btn:hover{filter:brightness(1.12)}.btn:disabled{opacity:.5;cursor:default}
+.btn.d,.btn.y{background:#1c2740;border-color:var(--line2);color:var(--fg)}.btn.r{background:#2d1519;border-color:#6d2b31;color:var(--red)}.btn.xs.g{background:#0c2a22;border-color:#17614a;color:var(--green)}
+.btn.xs{padding:2px 10px;font-size:12px;border-radius:99px}
 .fr{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.fr>input,.fr>textarea{flex:1;min-width:180px}
-.fld{margin-bottom:10px}.fld label{display:block;font-weight:600;margin-bottom:4px}
-.chk{display:flex;align-items:center;gap:8px;margin:8px 0}
-.hint{color:var(--dim);font-size:13px}
-.console{background:#111;color:#c8e6c9;font:12px/1.5 ui-monospace,Menlo,Consolas,monospace;padding:10px 12px;border-radius:2px;min-height:120px;max-height:340px;overflow:auto;white-space:pre-wrap}
-.alert{padding:10px 14px;border-radius:3px;margin-bottom:15px;color:#fff}.alert.w{background:var(--yellow)}.alert.e{background:var(--red)}.alert.i{background:var(--aqua)}
-.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line2);margin-bottom:12px}
-.tabs button{background:none;border:0;border-bottom:3px solid transparent;padding:8px 14px;font:inherit;color:var(--dim);cursor:pointer}
-.tabs button.act{color:var(--fg);border-bottom-color:var(--blue)}
-.kv{display:grid;grid-template-columns:max-content 1fr;gap:6px 18px}.kv dt{color:var(--dim)}.kv dd{margin:0;word-break:break-word}
+.fld{margin-bottom:11px}.fld label{display:block;font-size:13px;color:var(--dim);margin-bottom:4px}
+.chk{display:flex;align-items:center;gap:9px;margin:10px 0}
+.hint{color:var(--dim);font-size:12.5px}
+.console{background:var(--in);border:1px solid var(--line2);color:#b7c5da;font:12px/1.6 ui-monospace,Menlo,Consolas,monospace;padding:10px 12px;border-radius:10px;min-height:120px;max-height:560px;overflow:auto;white-space:pre-wrap}
+.alert{padding:10px 14px;border-radius:12px;margin-bottom:12px;border:1px solid;font-size:13.5px}.alert.w{color:var(--yellow);background:#2a210c;border-color:#61491a}.alert.e{color:var(--red);background:#2d1519;border-color:#6d2b31}.alert.i{color:#9fdcf8;background:#0c2030;border-color:#17415c}
+.tabs{display:flex;gap:4px;margin-bottom:12px}.tabs button{background:none;border:0;border-radius:99px;padding:6px 13px;font:inherit;font-weight:600;font-size:13px;color:var(--dim);cursor:pointer}.tabs button.act{color:var(--fg);background:#22304c}
+.chip{font:inherit;font-size:12.5px;font-weight:600;color:var(--fg);background:#22304c;border:1px solid transparent;border-radius:99px;padding:5px 11px;margin:0 7px 7px 0;cursor:pointer}.chip small{font-weight:400;color:var(--dim);margin-left:4px}.chip:hover{border-color:#31436a}.chip.on{color:var(--green);background:#0c2a22;border-color:var(--green)}
+.kv{display:grid;grid-template-columns:max-content 1fr;gap:7px 18px;margin:0}.kv dt{color:var(--dim)}.kv dd{margin:0;text-align:right;word-break:break-word}
+.mt{margin-top:13px}.mt div:first-child{display:flex;justify-content:space-between;font-size:12.5px;color:var(--dim)}
 .page{display:none}.page.show{display:block}
-.toast{position:fixed;right:16px;bottom:16px;background:#333;color:#fff;padding:10px 14px;border-radius:3px;z-index:60;max-width:360px;opacity:0;transition:opacity .2s;pointer-events:none}.toast.show{opacity:.95}
+.toast{position:fixed;right:16px;bottom:16px;background:var(--card2);border:1px solid var(--line2);padding:10px 15px;border-radius:12px;z-index:60;max-width:360px;opacity:0;transition:opacity .2s;pointer-events:none;box-shadow:0 12px 34px #000a}.toast.show{opacity:1}
 .login{max-width:360px;margin:70px auto}
 .mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px}
-.prog{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin:8px 0}.prog i{display:block;height:100%;background:var(--green);width:0;transition:width .3s}
+.prog{height:7px;background:#1c2639;border-radius:99px;overflow:hidden;margin:6px 0}.prog i{display:block;height:100%;border-radius:99px;background:var(--grad);width:0;transition:width .3s}
+/* alignment: equal header heights, content centred, fixed table columns */
+.top>div{display:grid;grid-template-columns:1fr auto 1fr;min-height:60px}
+.logo b{line-height:20px}.logo span{display:block;line-height:15px;margin-top:2px}.logo svg{flex:none;display:block}
+.box{display:flex;flex-direction:column}
+.bh{height:46px;padding:0 14px;flex-wrap:nowrap}.bh h3,.bh .hint{line-height:20px}.bh .btn{padding:4px 13px;font-size:13px}.bh select,.bh input[type=text]{padding:4px 10px}
+.bb{flex:1;padding-top:4px}.bb.np{padding-top:0}
+.sbox p{line-height:16px}.sbox h3{line-height:30px;margin-top:6px}.sbox .ft{display:block;line-height:18px;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fill{display:flex;flex-direction:column}.fill .chart{flex:1;min-height:210px}.fill .console{flex:1 1 160px;max-height:none;margin-top:8px}
+.tt table{table-layout:fixed}.tt th:nth-child(2){width:80px}.tt th:nth-child(3){width:32%}.tt td{height:38px}
+.legend li{line-height:20px}.kv dt,.kv dd{line-height:20px}
+@media(max-width:1000px){.top>div{display:flex;padding-top:10px;padding-bottom:8px;flex-wrap:wrap;gap:8px}.logo{min-width:0;flex:1}.state{min-width:0}.menu{order:3;width:100%;margin:0}.r5{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:760px){.logo span{display:none}.r2,.r32{grid-template-columns:minmax(0,1fr)}.r5{grid-template-columns:1fr 1fr;gap:10px}.dn canvas{margin:0 auto}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
-<header class="top">
-  <a class="logo" href="#dashboard"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"><path d="M12 2l8 3v6c0 5-3.4 9.4-8 11-4.6-1.6-8-6-8-11V5z" fill="rgba(255,255,255,.15)"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg><span><b>C3</b>AdBlock</span></a>
-  <button class="burger" id="burger" aria-label="Toggle menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
-  <div class="sp"></div>
-  <div class="meta"><span class="opt" id="mTemp"></span><span class="opt" id="mHeap"></span><span id="mHost"></span>
-</div>
-</header>
-
-<aside class="side" id="side">
-  <div class="panel"><div class="av"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 7h6M9 11h6M12 17h.01"/></svg></div>
-    <div><div class="nm">Status</div><div class="stt"><span id="sState"><i class="dot warn"></i>Loading</span><span id="sLoad"></span></div></div></div>
-  <div class="hdrlbl">MAIN NAVIGATION</div>
-  <ul class="menu">
-    <li><a href="#dashboard" data-p="dashboard"><svg class="i" viewBox="0 0 24 24"><path d="M3 12l9-8 9 8M5 10v10h14V10"/></svg>Dashboard</a></li>
-    <li><a href="#queries" data-p="queries"><svg class="i" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Query Log</a></li>
-    <li><a href="#adlists" data-p="adlists"><svg class="i" viewBox="0 0 24 24"><path d="M12 2l8 3v6c0 5-3.4 9.4-8 11-4.6-1.6-8-6-8-11V5z"/></svg>Adlists</a></li>
-    <li><a href="#domains" data-p="domains"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>Domains</a></li>
-    <li><a href="#network" data-p="network"><svg class="i" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="5"/><rect x="2" y="17" width="6" height="5"/><rect x="16" y="17" width="6" height="5"/><path d="M12 7v5M5 17v-3h14v3"/></svg>Network</a></li>
-    <li><button id="disBtn"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M10 9v6M14 9v6"/></svg><span id="disLbl">Disable Blocking</span><svg class="i chev" id="disChev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
-      <ul class="sub" id="disSub">
-        <li><button data-sec="-1">Indefinitely</button></li>
-        <li><button data-sec="10">For 10 seconds</button></li>
-        <li><button data-sec="30">For 30 seconds</button></li>
-        <li><button data-sec="300">For 5 minutes</button></li>
-        <li><button data-sec="3600">For 1 hour</button></li>
-        <li><button data-sec="custom">Custom time&hellip;</button></li>
-      </ul></li>
-    <li><button id="gravBtn"><svg class="i" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7L21 8M21 3v5h-5"/></svg>Update Gravity</button></li>
-    <li><a href="#settings" data-p="settings"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Settings</a></li>
-    <li id="logoutLi" style="display:none"><button id="logout"><svg class="i" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>Log out</button></li>
-  </ul>
-</aside>
-
+<header class="top"><div>
+  <a class="logo" href="#dashboard"><svg viewBox="0 0 64 64"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#38bdf8"/><stop offset="1" stop-color="#a78bfa"/></linearGradient></defs><path d="M32 4 56 13v17c0 15-10 26-24 30C18 56 8 45 8 30V13z" fill="#131a26" stroke="url(#g)" stroke-width="4" stroke-linejoin="round"/><circle cx="32" cy="31" r="12" fill="none" stroke="url(#g)" stroke-width="4.5"/><path d="M23.5 22.5l17 17" stroke="url(#g)" stroke-width="4.5"/></svg><div><b>AdBlock-C3</b><span id="mHost">adblock.local</span></div></a>
+  <nav class="menu"><a href="#dashboard" data-p="dashboard">Overview</a><a href="#queries" data-p="queries">Queries</a><a href="#adlists" data-p="adlists">Blocklists</a><a href="#domains" data-p="domains">Allow / Deny</a><a href="#network" data-p="network">Devices</a><a href="#settings" data-p="settings">Settings</a></nav>
+  <div class="state"><button class="pill" id="disBtn" title="Pause or resume blocking"><span id="sState"><i class="dot warn"></i>Loading</span><svg class="i" id="disChev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
+    <ul class="sub" id="disSub"><li><button data-sec="30">Pause for 30 seconds</button></li><li><button data-sec="300">Pause for 5 minutes</button></li><li><button data-sec="3600">Pause for 1 hour</button></li><li><button data-sec="custom">Pause for&hellip;</button></li><li><button data-sec="-1">Pause until I resume</button></li></ul>
+    <span id="logoutLi" style="display:none"><button class="pill" id="logout">Log out</button></span></div>
+</div></header>
 <div class="wrap">
   <div id="alerts"></div>
 
@@ -153,31 +115,35 @@ textarea{min-height:70px;resize:vertical}
 
   <!-- dashboard -->
   <section class="page" id="p-dashboard">
-    <div class="row r4">
-      <a class="sbox bg-green" href="#network"><div class="in"><h3 id="kQ">&ndash;</h3><p>Total queries</p></div><div class="ic"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg></div><span class="ft" id="kQf">&nbsp;</span></a>
-      <a class="sbox bg-aqua" href="#queries"><div class="in"><h3 id="kB">&ndash;</h3><p>Queries Blocked</p></div><div class="ic"><svg class="i" viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zM4.9 4.9l14.2 14.2"/></svg></div><span class="ft">List blocked queries</span></a>
-      <a class="sbox bg-yellow" href="#queries"><div class="in"><h3 id="kP">&ndash;</h3><p>Percentage Blocked</p></div><div class="ic"><svg class="i" viewBox="0 0 24 24"><path d="M21 12A9 9 0 1 1 12 3v9z"/><path d="M15 3.5A9 9 0 0 1 20.5 9H15z"/></svg></div><span class="ft">List all queries</span></a>
-      <a class="sbox bg-red" href="#adlists"><div class="in"><h3 id="kD">&ndash;</h3><p>Domains on Adlists</p></div><div class="ic"><svg class="i" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></div><span class="ft" id="kDf">Manage adlists</span></a>
+    <div class="row r5">
+      <a class="sbox" href="#queries"><p>Queries</p><h3 id="kQ">&ndash;</h3><span class="ft" id="kQf">&nbsp;</span></a>
+      <a class="sbox" href="#queries"><p>Blocked</p><h3 id="kB" class="c-o">&ndash;</h3><span class="ft">ads and trackers</span></a>
+      <a class="sbox" href="#queries"><p>Share blocked</p><h3 id="kP" class="c-g">&ndash;</h3><span class="ft">of all queries</span></a>
+      <a class="sbox" href="#adlists"><p>Blocklist</p><h3 id="kD" class="c-b">&ndash;</h3><span class="ft" id="kDf">domains</span></a>
+      <a class="sbox" href="#network"><p>Devices</p><h3 id="kC">&ndash;</h3><span class="ft">since last restart</span></a>
     </div>
-    <div class="row"><div class="box primary"><div class="bh"><h3>Total queries over last 24 hours</h3><span class="hint" id="histNote"></span></div>
-      <div class="bb"><div class="chart"><canvas id="cHist"></canvas></div></div></div></div>
+    <div class="row r32"><div class="box"><div class="bh"><h3>Queries, last 24 hours</h3><span class="hint" id="histNote"></span></div>
+      <div class="bb fill"><div class="chart"><canvas id="cHist"></canvas></div><div class="key"><span><i style="background:#38bdf8"></i>allowed</span><span><i style="background:#fb923c"></i>blocked</span></div></div></div>
+      <div class="box"><div class="bh"><h3>System</h3></div><div class="bb"><dl class="kv" id="ov"></dl>
+        <div class="mt"><div><span>Blocklist space</span><span id="mCapT"></span></div><div class="prog"><i id="mCap"></i></div></div>
+        <div class="mt"><div><span>Internal RAM</span><span id="mHeap"></span></div><div class="prog"><i id="mRam"></i></div></div></div></div></div>
     <div class="row r2">
-      <div class="box primary"><div class="bh"><h3>Query Types</h3></div><div class="bb dn"><canvas id="cTypes" width="170" height="170"></canvas><ul class="legend" id="lTypes"></ul></div></div>
-      <div class="box primary"><div class="bh"><h3>Upstream servers</h3></div><div class="bb dn"><canvas id="cUps" width="170" height="170"></canvas><ul class="legend" id="lUps"></ul></div></div>
+      <div class="box primary"><div class="bh"><h3>Query types</h3></div><div class="bb dn"><canvas id="cTypes" width="150" height="150"></canvas><ul class="legend" id="lTypes"></ul></div></div>
+      <div class="box primary"><div class="bh"><h3>Upstream servers</h3></div><div class="bb dn"><canvas id="cUps" width="150" height="150"></canvas><ul class="legend" id="lUps"></ul></div></div>
     </div>
     <div class="row r2">
-      <div class="box success"><div class="bh"><h3>Top Permitted Domains</h3></div><div class="bb np tbl-wrap"><table><thead><tr><th>Domain</th><th class="n">Hits</th><th>Frequency</th></tr></thead><tbody id="tPd"></tbody></table></div></div>
-      <div class="box danger"><div class="bh"><h3>Top Blocked Domains</h3></div><div class="bb np tbl-wrap"><table><thead><tr><th>Domain</th><th class="n">Hits</th><th>Frequency</th></tr></thead><tbody id="tBd"></tbody></table></div></div>
+      <div class="box success"><div class="bh"><h3>Most used domains</h3></div><div class="bb np tbl-wrap tt"><table><thead><tr><th>Domain</th><th class="n">Queries</th><th>Share</th></tr></thead><tbody id="tPd"></tbody></table></div></div>
+      <div class="box danger"><div class="bh"><h3>Most blocked domains</h3></div><div class="bb np tbl-wrap tt"><table><thead><tr><th>Domain</th><th class="n">Queries</th><th>Share</th></tr></thead><tbody id="tBd"></tbody></table></div></div>
     </div>
     <div class="row r2">
-      <div class="box primary"><div class="bh"><h3>Top Clients (total)</h3></div><div class="bb np tbl-wrap"><table><thead><tr><th>Client</th><th class="n">Requests</th><th>Frequency</th></tr></thead><tbody id="tCt"></tbody></table></div></div>
-      <div class="box primary"><div class="bh"><h3>Top Clients (blocked only)</h3></div><div class="bb np tbl-wrap"><table><thead><tr><th>Client</th><th class="n">Requests</th><th>Frequency</th></tr></thead><tbody id="tCb"></tbody></table></div></div>
+      <div class="box primary"><div class="bh"><h3>Busiest devices</h3></div><div class="bb np tbl-wrap tt"><table><thead><tr><th>Device</th><th class="n">Queries</th><th>Share</th></tr></thead><tbody id="tCt"></tbody></table></div></div>
+      <div class="box primary"><div class="bh"><h3>Devices with most blocks</h3></div><div class="bb np tbl-wrap tt"><table><thead><tr><th>Device</th><th class="n">Queries</th><th>Share</th></tr></thead><tbody id="tCb"></tbody></table></div></div>
     </div>
   </section>
 
   <!-- query log -->
   <section class="page" id="p-queries">
-    <h1>Query Log <small>most recent 150 queries</small></h1>
+    <h1>Queries <small>most recent 150 queries</small></h1>
     <div class="box primary"><div class="bh"><h3>Recent queries</h3>
       <select id="qFilter" style="width:auto"><option value="all">All</option><option value="blocked">Blocked only</option><option value="ok">Permitted only</option></select>
       <input type="text" id="qSearch" placeholder="Search domain or client" style="max-width:240px"></div>
@@ -186,35 +152,34 @@ textarea{min-height:70px;resize:vertical}
 
   <!-- adlists -->
   <section class="page" id="p-adlists">
-    <h1>Adlists <small>blocklists that are downloaded and merged automatically</small></h1>
+    <h1>Blocklists <small>downloaded, merged and kept up to date by the board itself</small></h1>
     <div class="row r2">
-      <div class="box primary"><div class="bh"><h3>Add a new adlist</h3></div><div class="bb">
+      <div class="box primary"><div class="bh"><h3>Add lists</h3></div><div class="bb">
         <div class="fr"><input type="text" id="aUrl" placeholder="https://… (Adblock Plus, hosts or plain domain list)"><button class="btn" id="aAdd">Add</button></div>
-        <p class="hint">Suggestions: <a href="#" class="sugg" data-u="https://raw.githubusercontent.com/sjhgvr/oisd/main/oisd_big.txt">OISD Big</a> &middot;
-        <a href="#" class="sugg" data-u="https://raw.githubusercontent.com/sjhgvr/oisd/main/oisd_small.txt">OISD Small</a> &middot;
-        <a href="#" class="sugg" data-u="https://raw.githubusercontent.com/hagezi/dns-blocklists/main/wildcard/light-onlydomains.txt">Hagezi Light</a> &middot;
-        <a href="#" class="sugg" data-u="https://raw.githubusercontent.com/StevenBlack/hosts/master/hosts">StevenBlack</a>.
-        Total capacity: <b id="aCap"></b> unique domains; overlapping entries are counted once.</p></div></div>
-      <div class="box success"><div class="bh"><h3>Update Gravity</h3><button class="btn g" id="gRun">Update now</button><button class="btn d" id="gForce" title="Download everything even if unchanged">Force</button></div>
-        <div class="bb"><div class="hint" id="gInfo"></div><div class="prog" id="gProg" style="display:none"><i></i></div><div class="console" id="gLog"></div></div></div>
+        <p class="hint">Room for <b id="aCap"></b> unique domains. Domains that are on more than one list count once.</p>
+        <div class="prog"><i id="capBar"></i></div>
+        <div id="tS"></div><p class="hint">Tap a list to add it, tap again to remove it. The number is its size in domains. Click Update now when you are done.</p>
+        <p class="hint">One general list is enough for most homes, and OISD Big alone fills most of the space. The larger the list, the more often a site or app stops working and needs an entry on the allow list.</p></div></div>
+      <div class="box success"><div class="bh"><h3>Update</h3><button class="btn g" id="gRun">Update now</button><button class="btn d" id="gForce" title="Download everything even if unchanged">Force</button></div>
+        <div class="bb fill"><div class="hint" id="gInfo"></div><div class="prog" id="gProg" style="display:none"><i></i></div><div class="console" id="gLog"></div></div></div>
     </div>
-    <div class="box primary"><div class="bh"><h3>Configured adlists</h3></div><div class="bb np tbl-wrap"><table>
+    <div class="box primary"><div class="bh"><h3>Your lists</h3></div><div class="bb np tbl-wrap"><table>
       <thead><tr><th>Enabled</th><th>Address</th><th class="n">Domains</th><th>Updated</th><th>Status</th><th></th></tr></thead><tbody id="tA"></tbody></table></div></div>
   </section>
 
   <!-- domains -->
   <section class="page" id="p-domains">
-    <h1>Domains <small>your own allow and deny lists (they cover subdomains too)</small></h1>
+    <h1>Allow / Deny <small>your own domains, subdomains included</small></h1>
     <div class="box primary"><div class="bb">
       <div class="tabs"><button data-l="deny" class="act">Deny list (always block)</button><button data-l="allow">Allow list (never block)</button></div>
       <div class="fr"><textarea id="dIn" placeholder="example.com — one or more domains, separated by spaces or new lines"></textarea><button class="btn" id="dAdd">Add</button></div>
-      <p class="hint">The allow list wins over everything: use it to fix a site that an adlist breaks.</p>
+      <p class="hint">The allow list wins over everything: use it to fix a site that a blocklist breaks.</p>
       <div class="tbl-wrap"><table><thead><tr><th>Domain</th><th></th></tr></thead><tbody id="tD"></tbody></table></div></div></div>
   </section>
 
   <!-- network -->
   <section class="page" id="p-network">
-    <h1>Network <small>devices that used this DNS server since boot</small></h1>
+    <h1>Devices <small>that used this DNS server since boot</small></h1>
     <div class="box primary"><div class="bb np tbl-wrap"><table><thead><tr><th>IP address</th><th>Name</th><th class="n">Queries</th><th class="n">Blocked</th><th class="n">%</th><th>Last seen</th></tr></thead><tbody id="tN"></tbody></table></div></div>
   </section>
 
@@ -227,7 +192,7 @@ textarea{min-height:70px;resize:vertical}
         <div class="fld"><label>Upstream DNS 1</label><input type="text" id="sUp1"></div>
         <div class="fld"><label>Upstream DNS 2 <span class="hint">(used when 1 doesn't answer; may be empty)</span></label><input type="text" id="sUp2"></div>
         <p class="hint">Quad9 9.9.9.9 / 149.112.112.112 &middot; Cloudflare 1.1.1.1 / 1.0.0.1 &middot; Google 8.8.8.8 / 8.8.4.4</p>
-        <div class="fld"><label>Check adlists every (hours)</label><input type="number" id="sIvh" min="1" max="720"></div>
+        <div class="fld"><label>Check blocklists every (hours)</label><input type="number" id="sIvh" min="1" max="720"></div>
         <label class="chk"><input type="checkbox" id="sDoh">Block browser DNS-over-HTTPS and iCloud Private Relay (so devices keep using this filter)</label>
         <label class="chk"><input type="checkbox" id="sLed">Flash the blue LED on every blocked query</label>
         <button class="btn" id="sDnsSave">Save</button></div></div>
@@ -250,9 +215,9 @@ textarea{min-height:70px;resize:vertical}
 "use strict";
 const $=id=>document.getElementById(id);
 const fmt=n=>Number(n||0).toLocaleString();
-const C={ok:'#00a65a',bl:'#dd4b39',grey:'#999'};
-const PAL=['#3c8dbc','#00a65a','#f39c12','#dd4b39','#605ca8','#00c0ef','#d81b60','#39cccc','#ff851b','#001f3f','#85144b','#777'];
-const ST=[['OK (forwarded)','l-ok'],['OK (cache)','l-cache'],['OK (allow list)','l-al'],['OK (local)','l-ok'],['Blocked (gravity)','l-bl'],['Blocked (deny list)','l-bl'],['Blocked (DoH/relay)','l-bl'],['SERVFAIL','l-fail'],['waiting','l-wait']];
+const C={ok:'#38bdf8',bl:'#fb923c',grey:'#64748b'};
+const PAL=['#38bdf8','#a78bfa','#34d399','#fbbf24','#fb923c','#f87171','#22d3ee','#818cf8','#f472b6','#a3e635','#2dd4bf','#64748b'];
+const ST=[['OK (forwarded)','l-ok'],['OK (cache)','l-cache'],['OK (allow list)','l-al'],['OK (local)','l-ok'],['Blocked (list)','l-bl'],['Blocked (deny list)','l-bl'],['Blocked (DoH/relay)','l-bl'],['SERVFAIL','l-fail'],['waiting','l-wait']];
 const isBl=s=>s>=4&&s<=6;
 let S={},page='',dLst='deny',authed=true,names={};
 function el(t,a,...k){const e=document.createElement(t);if(a)for(const x in a){if(x==='cls')e.className=a[x];else if(x==='text')e.textContent=a[x];else if(x.startsWith('on'))e[x]=a[x];else e.setAttribute(x,a[x]);}for(const c of k)if(c!=null)e.append(c);return e}
@@ -273,20 +238,18 @@ async function post(p,data){
 async function act(p,data,ok){try{const t=await post(p,data);toast(ok||t);return true}catch(e){if(e.message!=='auth')toast('Error: '+e.message);return false}}
 
 /* ---------- layout ---------- */
-$('burger').onclick=()=>{if(innerWidth<=760)document.body.classList.toggle('menu-open');else document.body.classList.toggle('collapsed');setTimeout(redraw,220)};
+document.addEventListener('click',e=>{if(!e.target.closest('.state'))$('disSub').classList.remove('open')});
 $('disBtn').onclick=()=>{ if(S.on===false){act('/api/blocking',{sec:0},'Blocking enabled').then(loadSummary);return}
-  $('disSub').classList.toggle('open');$('disChev').classList.toggle('r')};
+  $('disSub').classList.toggle('open');};
 document.querySelectorAll('#disSub button').forEach(b=>b.onclick=()=>{let s=b.dataset.sec;
   if(s==='custom'){const m=prompt('Disable blocking for how many minutes?','15');if(!m||isNaN(+m))return;s=Math.round(+m*60)}
-  $('disSub').classList.remove('open');$('disChev').classList.remove('r');
+  $('disSub').classList.remove('open');
   act('/api/blocking',{sec:s},'Blocking disabled').then(loadSummary)});
-$('gravBtn').onclick=()=>{location.hash='#adlists';runGravity(false)};
 $('logout').onclick=async()=>{await post('/api/logout').catch(()=>{});authed=false;show('login')};
 function show(p){
   if(!authed)p='login';
   page=p;document.querySelectorAll('.page').forEach(x=>x.classList.toggle('show',x.id==='p-'+p));
   document.querySelectorAll('.menu a').forEach(a=>a.classList.toggle('act',a.dataset.p===p));
-  document.body.classList.remove('menu-open');
   if(p==='login'){setTimeout(()=>$('pw').focus(),50);return}
   refreshPage(true);
 }
@@ -303,28 +266,29 @@ function drawHist(){
   const cv=$('cHist');if(!H||!cv.clientWidth)return;
   const [c,w,h]=canvasCtx(cv);c.clearRect(0,0,w,h);
   const n=H.ok.length,padL=38,padB=22,cw=w-padL-6,ch=h-padB-8;
-  let max=1;for(let i=0;i<n;i++)max=Math.max(max,H.ok[i]+H.bl[i]);
+  let max=1;for(let i=0;i<n;i++)max=Math.max(max,H.ok[i],H.bl[i]);
   const step=Math.pow(10,Math.floor(Math.log10(max)));let top=Math.ceil(max/step)*step;if(top/step>6)top=Math.ceil(max/(2*step))*2*step;
   c.font='11px sans-serif';c.fillStyle=css('--dim');c.strokeStyle=css('--line');c.lineWidth=1;c.textAlign='right';
   for(let g=0;g<=4;g++){const y=8+ch-ch*g/4;c.beginPath();c.moveTo(padL,y+.5);c.lineTo(w-6,y+.5);c.stroke();c.fillText(fmt(Math.round(top*g/4)),padL-5,y+4)}
   const bw=cw/n;c.textAlign='center';
-  for(let i=0;i<n;i++){const x=padL+i*bw,ho=ch*H.ok[i]/top,hb=ch*H.bl[i]/top;
-    c.fillStyle=C.ok;c.fillRect(x+.5,8+ch-ho-hb,Math.max(1,bw-1),ho);c.fillStyle=C.grey;c.fillRect(x+.5,8+ch-hb,Math.max(1,bw-1),hb);
-    const t=H.now-(n-1-i)*H.slot; if(H.real){const d=new Date(t*1000);if(d.getMinutes()<10&&d.getHours()%3===0){c.fillStyle=css('--dim');c.fillText(String(d.getHours()).padStart(2,'0')+':00',x+bw/2,h-6)}}}
+  const area=(v,col,b)=>{const X=i=>padL+(i+.5)*bw,Y=i=>8+ch-ch*v(i)/top;c.beginPath();for(let i=0;i<n;i++)c.lineTo(X(i),Y(i));c.strokeStyle=col;c.lineWidth=2;c.lineJoin='round';c.stroke();
+    c.lineTo(X(n-1),8+ch);c.lineTo(X(0),8+ch);c.closePath();const g=c.createLinearGradient(0,8,0,8+ch);g.addColorStop(0,col+'66');g.addColorStop(1,col+'05');c.fillStyle=g;c.fill()};
+  area(i=>H.ok[i],'#38bdf8');area(i=>H.bl[i],'#fb923c');
+  if(H.real)for(let i=0;i<n;i++){const d=new Date((H.now-(n-1-i)*H.slot)*1000);if(d.getMinutes()<10&&d.getHours()%3===0){c.fillStyle=css('--dim');c.fillText(String(d.getHours()).padStart(2,'0')+':00',padL+(i+.5)*bw,h-6)}}
   if(!H.real){c.fillStyle=css('--dim');c.fillText('(clock not synced yet: last 24 h of uptime)',padL+cw/2,h-6)}
   cv.onmousemove=e=>{const r=cv.getBoundingClientRect(),i=Math.floor((e.clientX-r.left-padL)/bw);const tip=$('tip');
     if(i<0||i>=n){tip.style.display='none';return}
     const t=H.now-(n-1-i)*H.slot,s=Math.floor(t/H.slot)*H.slot;
     const lab=H.real?new Date(s*1000).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})+' – '+new Date((s+H.slot)*1000).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}):'';
-    tip.textContent=(lab?lab+':  ':'')+'permitted '+fmt(H.ok[i])+',  blocked '+fmt(H.bl[i]);tip.style.display='block';tip.style.left=Math.min(e.clientX+12,innerWidth-260)+'px';tip.style.top=(e.clientY-36)+'px'};
+    tip.textContent=(lab?lab+':  ':'')+'allowed '+fmt(H.ok[i])+',  blocked '+fmt(H.bl[i]);tip.style.display='block';tip.style.left=Math.min(e.clientX+12,innerWidth-260)+'px';tip.style.top=(e.clientY-36)+'px'};
   cv.onmouseleave=()=>$('tip').style.display='none';
 }
 function doughnut(cv,vals,labels,colors,legendEl){
-  const [c,w,h]=canvasCtx(cv,170);c.clearRect(0,0,w,h);
+  const [c,w,h]=canvasCtx(cv,150);c.clearRect(0,0,w,h);
   const tot=vals.reduce((a,b)=>a+b,0),cx=w/2,cy=h/2,R=Math.min(w,h)/2-4;let a=-Math.PI/2;
   if(!tot){c.strokeStyle=css('--line2');c.lineWidth=R*.45;c.beginPath();c.arc(cx,cy,R*.77,0,7);c.stroke()}
   vals.forEach((v,i)=>{if(!v)return;const b=a+v/tot*Math.PI*2;c.beginPath();c.moveTo(cx,cy);c.arc(cx,cy,R,a,b);c.closePath();c.fillStyle=colors[i];c.fill();a=b});
-  c.globalCompositeOperation='destination-out';c.beginPath();c.arc(cx,cy,R*.55,0,7);c.fill();c.globalCompositeOperation='source-over';
+  c.globalCompositeOperation='destination-out';c.beginPath();c.arc(cx,cy,R*.68,0,7);c.fill();c.globalCompositeOperation='source-over';
   legendEl.replaceChildren(...vals.map((v,i)=>v||i<4?el('li',null,el('i',{style:'background:'+colors[i]}),el('span',{text:labels[i]}),el('span',{cls:'v',text:tot?(100*v/tot).toFixed(1)+'%':'0%'})):null).filter(Boolean));
 }
 let T=null;
@@ -332,7 +296,7 @@ function drawTop(){
   if(!T)return;
   doughnut($('cTypes'),T.types,['A (IPv4)','AAAA (IPv6)','HTTPS','SVCB','PTR','TXT','SRV','MX','CNAME','NS','SOA','other'],PAL,$('lTypes'));
   const upl=['blocklist','cache',S.up1||'upstream 1',S.up2||'upstream 2','local','no answer'];
-  doughnut($('cUps'),T.ups,upl,['#999','#3c8dbc','#00a65a','#f39c12','#605ca8','#dd4b39'],$('lUps'));
+  doughnut($('cUps'),T.ups,upl,['#fb923c','#38bdf8','#34d399','#fbbf24','#a78bfa','#f87171'],$('lUps'));
 }
 function barCell(v,max,color){return el('td',null,el('div',{cls:'bar'},el('i',{style:'width:'+(max?Math.max(2,100*v/max):0)+'%;background:'+color})))}
 function domRow(d,n,max,color,list){
@@ -345,7 +309,7 @@ function fillTop(){
   $('tPd').replaceChildren(...(T.pd.length?T.pd.map(r=>domRow(r[0],r[1],T.pd[0][1],C.ok)):[el('tr',null,el('td',{colspan:3,cls:'hint',text:'No data yet'}))]));
   $('tBd').replaceChildren(...(T.bd.length?T.bd.map(r=>domRow(r[0],r[1],T.bd[0][1],C.bl)):[el('tr',null,el('td',{colspan:3,cls:'hint',text:'Nothing blocked yet'}))]));
   const ct=T.cl.slice(0,10),cb=T.cl.filter(c=>c[3]).sort((a,b)=>b[3]-a[3]).slice(0,10);
-  $('tCt').replaceChildren(...ct.map(c=>el('tr',null,el('td',{cls:'dom',text:cliName(c[0],c[1])}),el('td',{cls:'n',text:fmt(c[2])}),barCell(c[2],ct[0][2],'#3c8dbc'))));
+  $('tCt').replaceChildren(...ct.map(c=>el('tr',null,el('td',{cls:'dom',text:cliName(c[0],c[1])}),el('td',{cls:'n',text:fmt(c[2])}),barCell(c[2],ct[0][2],'#38bdf8'))));
   $('tCb').replaceChildren(...(cb.length?cb.map(c=>el('tr',null,el('td',{cls:'dom',text:cliName(c[0],c[1])}),el('td',{cls:'n',text:fmt(c[3])}),barCell(c[3],cb[0][3],C.bl))):[el('tr',null,el('td',{colspan:3,cls:'hint',text:'Nothing blocked yet'}))]));
 }
 function redraw(){if(page==='dashboard'){drawHist();drawTop()}}
@@ -356,25 +320,26 @@ async function loadSummary(){
   let j;try{j=await getJ('/api/summary')}catch(e){if(e.message!=='auth'){$('sState').replaceChildren(el('i',{cls:'dot off'}),'Offline')}return}
   S=j;authed=true;
   $('logoutLi').style.display=j.pw?'':'none';
-  $('mHost').textContent=j.host+'  ·  '+j.ip;$('mTemp').textContent='Temp '+j.temp+' °C';$('mHeap').textContent='Free RAM '+Math.round(j.heap/1024)+' KB';
-  $('sState').replaceChildren(el('i',{cls:'dot'+(j.on?'':' off')}),j.on?'Active':(j.resume?'Disabled ('+ago(j.resume)+')':'Blocking disabled'));
-  $('sLoad').textContent=j.gr?'Updating gravity…':'Up '+dur(j.up);
-  $('disLbl').textContent=j.on?'Disable Blocking':'Enable Blocking';$('disChev').style.display=j.on?'':'none';
+  $('mHost').textContent=j.host+'.local  ·  '+j.ip;$('mHeap').textContent=Math.round(j.heap/1024)+' KB free';$('mRam').style.width=Math.max(0,100-Math.min(100,j.heap/1843))+'%';
+  $('mCapT').textContent=fmt(j.dom)+' of '+fmt(j.cap);$('mCap').style.width=(j.cap?100*j.dom/j.cap:0)+'%';$('kC').textContent=j.clients;
+  $('ov').replaceChildren(...[['Uptime',dur(j.up)],['Signal',j.rssi+' dBm'],['Next list check',j.gr?'running now':j.next?'in '+ago(j.next):'soon'],['Upstream DNS',j.up1]].flatMap(x=>[el('dt',{text:x[0]}),el('dd',{text:x[1]})]));
+  $('sState').replaceChildren(el('i',{cls:'dot'+(j.on?'':' off')}),j.gr?'Updating lists':j.on?'Blocking active':(j.resume?'Paused, '+ago(j.resume):'Paused'));
   $('kQ').textContent=fmt(j.q);$('kB').textContent=fmt(j.b);$('kP').textContent=(j.q?(100*j.b/j.q):0).toFixed(1)+'%';$('kD').textContent=fmt(j.dom);
-  $('kQf').textContent=j.clients+' client'+(j.clients==1?'':'s')+' · cache '+(j.cache[2]+j.cache[3]?Math.round(100*j.cache[2]/(j.cache[2]+j.cache[3])):0)+'% hits';
-  $('kDf').textContent=j.gr?'updating now…':(j.gtime?'updated '+when(j.gtime):'Manage adlists');
+  $('kQf').textContent='cache '+(j.cache[2]+j.cache[3]?Math.round(100*j.cache[2]/(j.cache[2]+j.cache[3])):0)+'% hits';
+  $('kDf').textContent=j.gr?'updating now…':(j.gtime?'updated '+ago(Math.max(0,(j.time||j.gtime)-j.gtime))+' ago':'domains');
   const al=[];
-  if(!j.dom&&!j.gr)al.push(['w','No blocklist loaded yet. It downloads automatically; you can also click "Update Gravity".']);
+  if(!j.dom&&!j.gr)al.push(['w','No blocklist loaded yet. It downloads automatically; you can also start it on the Blocklists page.']);
+  if(j.gerr)al.push(['w','The last blocklist update failed: '+j.gerr+'. The previous list is still active.']);
   if(!j.on)al.push(['e','Blocking is disabled'+(j.resume?' for another '+ago(j.resume):'')+'.']);
-  if(j.crash)al.push(['w','The board restarted after a crash: '+j.crash+'  (see Settings → System)']);
+  if(j.crash)al.push(['w','The board restarted after a crash: '+j.crash+'. Clear statistics on the Settings page removes this message.']);
   if(!j.pw)al.push(['i','No dashboard password set. Anyone on your network can change settings (Settings → Security).']);
   $('alerts').replaceChildren(...al.map(a=>el('div',{cls:'alert '+a[0],text:a[1]})));
   if(page==='settings')fillSys();
 }
 function fillSys(){
-  const j=S,kv=[['Firmware','C3 AdBlock v'+j.ver],['Uptime',dur(j.up)],['IP address',j.ip],['Hostname',j.host+'.local / '+j.host+'.lan'],['WiFi',j.ssid+' ('+j.rssi+' dBm)'],
+  const j=S,kv=[['Firmware','AdBlock-C3 v'+j.ver],['Uptime',dur(j.up)],['IP address',j.ip],['Hostname',j.host+'.local / '+j.host+'.lan'],['WiFi',j.ssid+' ('+j.rssi+' dBm)'],
    ['Free RAM',Math.round(j.heap/1024)+' KB (lowest '+Math.round(j.minheap/1024)+' KB)'],['Chip temperature',j.temp+' °C'],['Clock',j.time?new Date(j.time*1000).toLocaleString():'not synced'],
-   ['Blocklist',fmt(j.dom)+' domains (capacity ~'+fmt(j.cap)+')'],['DNS cache',j.cache[0]+'/'+j.cache[1]+' entries, '+fmt(j.cache[2])+' hits'],['In flight',j.pend+' upstream queries'],['Boot',j.boot]];
+   ['Blocklist',fmt(j.dom)+' domains (room for '+fmt(j.cap)+')'],['DNS cache',j.cache[0]+'/'+j.cache[1]+' entries, '+fmt(j.cache[2])+' hits'],['In flight',j.pend+' upstream queries'],['Boot',j.boot]];
   if(j.crash)kv.push(['Last crash',j.crash]);
   $('sys').replaceChildren(...kv.flatMap(x=>[el('dt',{text:x[0]}),el('dd',{text:x[1]})]));
 }
@@ -412,13 +377,13 @@ $('qFilter').onchange=renderQueries;$('qSearch').oninput=renderQueries;
 let L=null;
 async function loadLists(){
   try{L=await getJ('/api/lists')}catch(e){return}
-  $('aCap').textContent='~'+fmt(L.cap);
+  $('aCap').textContent=fmt(L.cap);$('capBar').style.width=(L.cap?Math.min(100,100*L.dom/L.cap):0)+'%';renderPresets();
   $('tA').replaceChildren(...L.adl.map((a,i)=>el('tr',null,
     el('td',null,el('input',{type:'checkbox',...(a.on?{checked:''}:{}),onchange:()=>act('/api/adlist',{op:'toggle',i:i}).then(loadLists)})),
     el('td',{cls:'dom',text:a.url}),el('td',{cls:'n',text:a.dom?fmt(a.dom):''}),el('td',{text:a.upd?when(a.upd):''}),
     el('td',null,el('span',{cls:'lbl '+(a.st==='ok'?'l-ok':a.st.startsWith('error')?'l-bl':'l-wait'),text:a.st==='ok'?'OK':a.st})),
-    el('td',null,el('button',{cls:'btn xs r',text:'Delete',onclick:()=>{if(confirm('Delete this adlist?\n'+a.url))act('/api/adlist',{op:'del',i:i}).then(loadLists)}})))));
-  if(!L.adl.length)$('tA').replaceChildren(el('tr',null,el('td',{colspan:6,cls:'hint',text:'No adlists. Add one above.'})));
+    el('td',null,el('button',{cls:'btn xs r',text:'Delete',onclick:()=>{if(confirm('Delete this list?\n'+a.url))act('/api/adlist',{op:'del',i:i}).then(loadLists)}})))));
+  if(!L.adl.length)$('tA').replaceChildren(el('tr',null,el('td',{colspan:6,cls:'hint',text:'No lists yet. Add one above.'})));
   $('gLog').textContent=L.log.length?L.log.join('\n'):'Not run since boot.';$('gLog').scrollTop=1e9;
   $('gRun').disabled=$('gForce').disabled=L.gr;
   $('gProg').style.display=L.gr?'block':'none';
@@ -427,10 +392,27 @@ async function loadLists(){
   if(L.gr){$('gProg').firstChild.style.width=Math.min(95,L.bytes/52000)+'%';clearTimeout(loadLists._h);loadLists._h=setTimeout(()=>{if(page==='adlists')loadLists()},1500)}
   renderDomains();
 }
-async function runGravity(force){if(await act('/api/gravity',force?{force:1}:{},'Gravity update started'))setTimeout(loadLists,400)}
+async function runGravity(force){if(await act('/api/gravity',force?{force:1}:{},'Update started'))setTimeout(loadLists,400)}
 $('gRun').onclick=()=>runGravity(false);$('gForce').onclick=()=>runGravity(true);
 $('aAdd').onclick=async()=>{const u=$('aUrl').value.trim();if(!u)return;if(await act('/api/adlist',{op:'add',url:u})){$('aUrl').value='';loadLists()}};
-document.querySelectorAll('.sugg').forEach(a=>a.onclick=e=>{e.preventDefault();$('aUrl').value=a.dataset.u});
+const HZ='https://raw.githubusercontent.com/hagezi/dns-blocklists/main/adblock/',OI='https://raw.githubusercontent.com/sjhgvr/oisd/main/';
+const PRE=[
+ ['Ads and trackers'],
+ ['OISD Big',220,'General: ads, trackers, malware. Rarely breaks anything',OI+'oisd_big.txt'],
+ ['OISD Small',71,'General: mostly ads',OI+'oisd_small.txt'],
+ ['AdGuard DNS filter',212,'General: ads and trackers','https://adguardteam.github.io/HostlistsRegistry/assets/filter_1.txt'],
+ ['Security'],
+ ['HaGeZi Fake',10,'Fake shops and scams',HZ+'fake.txt'],
+ ['HaGeZi Pop-up ads',74,'Pop-up and pop-under ads',HZ+'popupads.txt'],
+ ['Devices and privacy'],
+ ['HaGeZi Amazon',.4,'Trackers in Amazon devices',HZ+'native.amazon.txt'],
+ ['HaGeZi Samsung',.2,'Trackers in Samsung devices',HZ+'native.samsung.txt'],
+ ['HaGeZi Windows/Office',.4,'Trackers in Windows and Office',HZ+'native.winoffice.txt'],
+ ['HaGeZi TikTok',.5,'Trackers in TikTok',HZ+'native.tiktok.txt']];
+function renderPresets(){
+  $('tS').replaceChildren(...PRE.map(p=>{if(!p[3])return el('h4',{text:p[0]});const at=L.adl.findIndex(a=>a.url===p[3]),on=at>=0;
+    return el('button',{cls:'chip'+(on?' on':''),title:p[2],onclick:()=>act('/api/adlist',on?{op:'del',i:at}:{op:'add',url:p[3]}).then(loadLists)},(on?'✓ ':'+ ')+p[0],el('small',{text:p[1]<1?Math.round(p[1]*1000):p[1]+'k'}))}));
+}
 
 function renderDomains(){
   if(!L)return;const list=L[dLst]||[];
