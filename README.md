@@ -25,7 +25,7 @@ It looks and works much like Pi-hole: a dashboard with live statistics, a query 
   <img src="docs/assets/dashboard.png" width="100%" alt="Dashboard">
 </p>
 <p align="center">
-  <img src="docs/assets/queries.png" width="49%" alt="Query log"> <img src="docs/assets/adlists.png" width="49%" alt="Adlists and gravity update">
+  <img src="docs/assets/queries.png" width="49%" alt="Query log"> <img src="docs/assets/adlists.png" width="49%" alt="Blocklists and update log">
   <img src="docs/assets/domains.png" width="49%" alt="Allow and deny lists"> <img src="docs/assets/settings.png" width="49%" alt="Settings">
 </p>
 <p align="center">
@@ -36,15 +36,15 @@ Screenshots made with sample data.
 
 ## Features
 
-- **Dashboard in Pi-hole style** (dark theme): total and blocked queries, percentage blocked, domains on the blocklist, a 24-hour chart, query types, upstream servers, top permitted and blocked domains, top clients
+- **Dashboard in Pi-hole style** (dark theme, same design as [AdBlock-S3](https://github.com/Badwordz/AdBlock-S3)): queries, blocked share, blocklist size, a 24-hour chart, system status, query types, upstream servers, most used and most blocked domains, busiest devices
 - **Query log** with time, type, client name, status and reply time, plus one-click *Allow* and *Block* buttons
-- **Adlists that update themselves**: Adblock Plus (`||domain^`), hosts files and plain domain lists. The board checks every 24 hours (adjustable) with `If-None-Match`, so an unchanged list costs a tiny 304 reply
+- **Blocklists that update themselves**: Adblock Plus (`||domain^`), hosts files and plain domain lists. The board checks every 24 hours (adjustable) with `If-None-Match`, so an unchanged list costs a tiny 304 reply
 - **Safe updates**: a new list is built in a second flash area and verified before it goes live. DNS and the dashboard keep working during the update, and a failed download never replaces a working list
 - **Allow and deny lists** (they cover subdomains; the allow list always wins)
 - **Fast DNS**: up to 10 upstream queries in flight, a small answer cache, Quad9 with Cloudflare as fallback. Blocked names get `0.0.0.0` / `::`
 - **Client names** looked up from your router, like Pi-hole's hostname column
 - **Stops bypasses**: answers the canary domains for browser DNS-over-HTTPS and iCloud Private Relay, so devices keep using the filter
-- **Disable blocking** for 10 s, 30 s, 5 min, 1 h, a custom time or indefinitely, from the menu or with the BOOT button
+- **Pause blocking** for 30 s, 5 min, 1 h, a custom time or until you resume, from the status button or with the BOOT button
 - **Wi-Fi setup hotspot**, no credentials in the code. DHCP or fixed IP. Optional dashboard password
 - Reachable as `http://adblock.local` (mDNS) and `http://adblock.lan` (answered by its own DNS)
 - Saves a crash report to flash and shows it on the dashboard after a restart
@@ -74,7 +74,7 @@ nslookup github.com 192.168.1.53             # -> real address (forwarded)
 
 ## Blocklists
 
-OISD Big is enabled by default. You can add up to 8 lists on the **Adlists** page; together they have room for about 230,000 unique domains. OISD Big alone fills about 87% of that, so it is meant to be used on its own. If a set of lists does not fit, the update stops with a clear message and the current list stays active.
+OISD Big is enabled by default. You can add up to 8 lists on the **Blocklists** page, or tap one of the suggested lists; together they have room for about 230,000 unique domains. OISD Big alone fills about 87% of that, so it is meant to be used on its own. If a set of lists does not fit, the update stops with a clear message and the current list stays active.
 
 Other lists that work: OISD Small, Hagezi (`*-onlydomains.txt`), StevenBlack hosts.
 
