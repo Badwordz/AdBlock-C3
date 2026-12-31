@@ -3,76 +3,120 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>AdBlock-C3 web installer</title>
-<meta property="og:title" content="AdBlock-C3: Pi-hole style DNS ad blocker for the ESP32-C3 SuperMini">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0b0f17">
+<title>AdBlock-C3 · Web flasher</title>
+<meta name="description" content="Flash AdBlock-C3, a Pi-hole style DNS ad blocker, to an ESP32-C3 SuperMini straight from your browser.">
+<meta property="og:title" content="AdBlock-C3 web flasher">
+<meta property="og:description" content="Block ads and trackers on your whole network with an ESP32-C3 SuperMini. Flash it from your browser.">
 <meta property="og:image" content="https://badwordz.github.io/AdBlock-C3/assets/social-preview.png">
-<script type="module" src="vendor/esp-web-tools/install-button.js"></script>
+<link rel="icon" type="image/svg+xml" href="assets/logo.svg">
 <style>
-  :root { --a:#00c0ef; --g:#00a65a; --t:#e6e8eb; --m:#9aa4ae; }
-  * { box-sizing:border-box; }
-  body { margin:0; min-height:100vh; color:var(--t); font:16px/1.55 system-ui,"Segoe UI",Arial,sans-serif;
-         background:radial-gradient(900px 480px at 50% 0,#0f3247 0,transparent 70%),#070a0d; }
-  main { max-width:900px; margin:0 auto; padding:40px 16px 56px; }
-  h1 { margin:0; font-size:clamp(34px,7vw,54px); letter-spacing:-.5px; } h1 span { color:var(--a); }
-  h1 + p { margin:4px 0 28px; color:var(--m); }
-  section { background:#11161b; border:1px solid #232c34; border-radius:14px; padding:20px; margin:16px 0; }
-  h2 { margin:0 0 12px; font-size:19px; }
-  ol,ul { margin:0; padding-left:20px; } li { margin:3px 0; } a { color:#5fd4f5; }
-  esp-web-install-button button { width:100%; background:var(--g); color:#fff; border:0; border-radius:10px; padding:14px;
-         font:700 16px system-ui,"Segoe UI",Arial,sans-serif; cursor:pointer; margin-top:16px; }
-  esp-web-install-button button:hover { background:#00bd67; } button:focus-visible { outline:3px solid #fff; outline-offset:2px; }
-  .shots { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:10px; }
-  .shots img { width:100%; border-radius:8px; border:1px solid #2c3640; display:block; }
-  .note { color:var(--m); font-size:14px; } .note:not(section) { margin:14px 0 0; }
-  code { background:#1b232a; padding:1px 6px; border-radius:4px; font-size:14px; }
+:root{--bg:#0b0f17;--card:#131a26;--card2:#182131;--bd:#243049;--tx:#e6edf7;--mut:#8a97ad;--ac:#38bdf8;--ac2:#a78bfa;--ok:#34d399;--wn:#fbbf24;--er:#f87171}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font:16px/1.6 Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--tx);min-height:100vh;
+background:radial-gradient(1100px 600px at 8% -10%,#16223a 0,transparent 60%),radial-gradient(900px 500px at 100% 0,#241a3d 0,transparent 55%),var(--bg)}
+a{color:var(--ac)}
+.wrap{max-width:900px;margin:0 auto;padding:28px 18px 70px}
+.hero{border:1px solid var(--bd);border-radius:18px;overflow:hidden;box-shadow:0 10px 40px #0008}
+.hero img{display:block;width:100%;height:auto}
+h2{font-size:1.25em;margin:34px 0 10px;display:flex;align-items:center;gap:10px}
+h2 .n{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,var(--ac),var(--ac2));color:#0b0f17;font-weight:800;font-size:.8em}
+.card{background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--bd);border-radius:14px;padding:18px;box-shadow:0 6px 26px #0006}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+label{display:block;font-size:.82em;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);font-weight:600;margin-bottom:6px}
+select{width:100%;padding:.65em .8em;background:#0e1522;border:1px solid var(--bd);color:var(--tx);border-radius:9px;font:inherit}
+select:focus{outline:none;border-color:var(--ac);box-shadow:0 0 0 3px #38bdf833}
+.hint{color:var(--mut);font-size:.88em;margin:8px 0 0}
+.flash{text-align:center;padding:26px 18px}
+esp-web-install-button button,.btn{background:linear-gradient(90deg,#0ea5e9,#6366f1);color:#fff;border:0;padding:.85em 1.8em;border-radius:10px;cursor:pointer;font:inherit;font-weight:700;font-size:1.05em;box-shadow:0 6px 22px #0ea5e955}
+esp-web-install-button button:hover,.btn:hover{filter:brightness(1.1)}
+.warn{display:none;border:1px solid var(--wn);background:#2a2208;border-radius:12px;padding:14px 16px;margin:18px 0}
+.ok{color:var(--ok)}
+code,kbd{font:.9em ui-monospace,Consolas,monospace;background:#0e1522;border:1px solid var(--bd);border-radius:6px;padding:1px 6px}
+table{width:100%;border-collapse:collapse;font-size:.92em}
+td,th{padding:7px 6px;text-align:left;border-bottom:1px solid var(--bd);vertical-align:top}
+th{color:var(--mut);font-weight:600}
+ol,ul{padding-left:1.3em}
+li{margin:5px 0}
+.mut{color:var(--mut)}
+footer{margin-top:40px;color:var(--mut);font-size:.88em;text-align:center}
+.pill{display:inline-block;padding:2px 10px;border:1px solid var(--bd);border-radius:99px;font-size:.78em;color:var(--mut)}
 </style>
 </head>
 <body>
-<main>
-  <h1>AdBlock <span>C3</span></h1>
-  <p>Pi-hole style DNS ad blocker for the ESP32-C3 SuperMini (4 MB)</p>
+<div class="wrap">
 
-  <section>
-    <h2>Install from your browser</h2>
-    <ol>
-      <li>Connect the ESP32-C3 SuperMini to your computer with a USB data cable.</li>
-      <li>Open this page in Chrome or Edge on a desktop computer.</li>
-      <li>Click <b>Install</b>, pick the serial port (often &ldquo;USB JTAG/serial debug unit&rdquo;) and let it erase the board.</li>
-    </ol>
-    <esp-web-install-button manifest="manifest.json">
-      <button slot="activate">Install AdBlock-C3</button>
-      <span slot="unsupported">Use Chrome or Edge on a desktop computer.</span>
-      <span slot="not-allowed">Web Serial needs a secure (https) page.</span>
-    </esp-web-install-button>
-    <p class="note">The firmware contains no Wi-Fi credentials and no blocklist; both are set up on the board itself. Flashing does not start? Hold BOOT, tap RESET, release BOOT and click Install again.</p>
-  </section>
+<div class="hero"><img src="assets/banner.png" alt="AdBlock-C3: network-wide ad blocking on an ESP32-C3 SuperMini" width="1280" height="640"></div>
 
-  <section>
-    <h2>First start</h2>
-    <ol>
-      <li>Join the open Wi-Fi network <code>C3-AdBlock-XXXX</code>. The setup page opens by itself (or browse to <code>192.168.4.1</code>).</li>
-      <li>Pick your 2.4 GHz network, enter the password and choose DHCP or a fixed IP address.</li>
-      <li>The board restarts, joins your network and downloads OISD Big (about 219,000 domains), usually in under a minute.</li>
-      <li>Open <code>http://adblock.local</code> and set the board's IP address as the only DNS server in your router.</li>
-    </ol>
-  </section>
+<div id="unsupported" class="warn">
+  <b>This browser cannot flash devices.</b> The web flasher needs Web Serial, which is available in
+  desktop <b>Chrome, Edge and Opera</b>. Firefox, Safari and phones are not supported. Alternatively, build it
+  yourself, see <a href="https://github.com/Badwordz/AdBlock-C3#build-from-source">Build from source</a>.
+</div>
 
-  <section>
-    <h2>Dashboard</h2>
-    <div class="shots">
-      <img src="assets/dashboard.png" alt="Dashboard with query counters, 24-hour chart and top lists">
-      <img src="assets/queries.png" alt="Query log with allow and block buttons">
-      <img src="assets/adlists.png" alt="Adlists page with live gravity update log">
-      <img src="assets/settings.png" alt="Settings page">
-    </div>
-    <p class="note">Screenshots made with sample data.</p>
-  </section>
+<h2><span class="n">1</span> Connect the board</h2>
+<div class="card">
+  <p style="margin-top:0">Connect the <b>ESP32-C3 SuperMini (4 MB flash)</b> to your computer with a USB data cable. No PSRAM needed; other ESP32-C3 boards with 4 MB flash should work too.</p>
+  <p class="hint">No serial port shows up? Hold <kbd>BOOT</kbd>, tap <kbd>RESET</kbd>, release <kbd>BOOT</kbd> and try again. A charge-only cable shows nothing at all.</p>
+</div>
 
-  <section class="note">
-    Source, manual and license: <a href="https://github.com/Badwordz/AdBlock-C3">github.com/Badwordz/AdBlock-C3</a> &middot;
-    <a href="https://discord.gg/crHrDhnBtG">Discord</a><br>
-    Not affiliated with Pi-hole or OISD. Blocklists are downloaded from their publishers at runtime. The installer bundles ESP Web Tools (Apache-2.0).
-  </section>
-</main>
+<h2><span class="n">2</span> Flash</h2>
+<div class="card flash">
+  <esp-web-install-button manifest="manifest.json">
+    <button slot="activate">Connect &amp; install AdBlock-C3</button>
+    <span slot="unsupported" class="mut">Your browser does not support Web Serial.</span>
+    <span slot="not-allowed" class="mut">The flasher needs HTTPS (or localhost).</span>
+  </esp-web-install-button>
+  <p class="hint">Pick the serial port (often &ldquo;USB JTAG/serial debug unit&rdquo;) and tick <b>Erase device</b> in the dialog. The firmware contains no Wi-Fi credentials and no blocklist; both are set up on the board itself.</p>
+</div>
+
+<h2><span class="n">3</span> First start</h2>
+<div class="card">
+  <ol>
+    <li>Join the open Wi-Fi network <b>C3-AdBlock-XXXX</b>. The setup page opens by itself; otherwise go to <code>http://192.168.4.1</code>.</li>
+    <li>Choose your Wi-Fi network (2.4 GHz), enter its password and choose DHCP or a fixed IP address. A dashboard password is optional.</li>
+    <li>The board restarts, joins your network and downloads OISD Big (about 219,000 domains), usually in under a minute.</li>
+    <li>Open <a href="http://adblock.local">http://adblock.local</a>, or the IP address that your router gave the board.</li>
+    <li>In your router's DHCP or LAN settings, enter the board's IP address as the <b>only</b> DNS server.</li>
+  </ol>
+  <p class="hint">Hold <kbd>BOOT</kbd> for 2 seconds while the board powers up to forget the Wi-Fi network and open the setup hotspot again.</p>
+</div>
+
+<h2>Build</h2>
+<div class="card">
+  <p class="mut" style="margin-top:0">Built from the sketch in the repository with arduino-esp32 <b>3.3</b>. Verify a download with <code>sha256sum</code>.</p>
+  <table>
+    <thead><tr><th>File</th><th>Offset</th><th>SHA-256 (first 16)</th></tr></thead>
+    <tbody id="builds"></tbody>
+  </table>
+  <p class="hint">Complete checksums are in <a href="firmware/SHA256SUMS">firmware/SHA256SUMS</a>.</p>
+</div>
+
+<footer>
+  <span class="pill">Hobby project, use at your own risk</span><br><br>
+  <a href="https://github.com/Badwordz/AdBlock-C3">Source on GitHub</a> · <a href="https://discord.gg/crHrDhnBtG">Discord</a> ·
+  MIT licence · Not affiliated with Pi-hole or OISD; blocklists are downloaded from their publishers at runtime. Flashing is done by <a href="https://esphome.github.io/esp-web-tools/">ESP Web Tools</a> (Apache-2.0), hosted on this page.
+</footer>
+</div>
+
+<script type="module" src="vendor/esp-web-tools/install-button.js"></script>
+<script>
+(function(){
+  if(!('serial' in navigator)) document.getElementById('unsupported').style.display='block';
+  Promise.all([fetch('manifest.json').then(function(r){return r.json()}),fetch('firmware/SHA256SUMS').then(function(r){return r.text()})]).then(function(v){
+    var sums={};v[1].split('\n').forEach(function(l){var p=l.trim().split(/\s+/);if(p.length==2)sums[p[1].replace(/^\*/,'')]=p[0]});
+    var tb=document.getElementById('builds');
+    v[0].builds[0].parts.forEach(function(x){
+      var f=x.path.split('/').pop(),tr=document.createElement('tr');
+      var a=document.createElement('a');a.href=x.path;a.textContent=f;var t1=document.createElement('td');t1.appendChild(a);
+      var t2=document.createElement('td');t2.textContent='0x'+x.offset.toString(16);
+      var t3=document.createElement('td'),c=document.createElement('code');c.textContent=(sums[f]||'').slice(0,16);t3.appendChild(c);
+      tr.append(t1,t2,t3);tb.appendChild(tr);
+    });
+  }).catch(function(){});
+})();
+</script>
 </body>
 </html>
