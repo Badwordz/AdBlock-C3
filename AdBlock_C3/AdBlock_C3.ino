@@ -42,7 +42,7 @@
 #include "gravity.h"
 #include "web_page.h"
 
-static const char* FW_VERSION = "3.0";
+static const char* FW_VERSION = "3.1";
 
 // ------------------------------------------------------------------ sizes
 static const int MAX_ADLISTS = 8;
@@ -538,7 +538,7 @@ static int fetchList(const String& url, const String& etag, grav::Builder* b, St
   HTTPClient http;
   http.setConnectTimeout(10000); http.setTimeout(20000);
   http.setFollowRedirects(HTTPC_STRICT_FOLLOW_REDIRECTS);
-  http.setUserAgent(String("C3AdBlock/") + FW_VERSION);
+  http.setUserAgent(String("AdBlock-C3/") + FW_VERSION);
   const char* hdrs[] = { "ETag" }; http.collectHeaders(hdrs, 1);
   const bool okBegin = url.startsWith("https://") ? http.begin(tls, url) : http.begin(plain, url);
   if (!okBegin) { err = "invalid URL"; return 0; }
@@ -970,14 +970,14 @@ static String portalOptions;
 static void portalPage() {
   String h; h.reserve(5000);
   h += F("<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'>"
-         "<title>C3 AdBlock setup</title><style>"
-         "body{margin:0;font:15px/1.45 system-ui,Segoe UI,Roboto,sans-serif;background:#1e2229;color:#e6e8eb}"
-         "header{background:#367fa9;color:#fff;padding:14px 18px;font-weight:600;font-size:17px}"
-         "main{max-width:440px;margin:20px auto;padding:0 16px}.box{background:#262b33;border-top:3px solid #3c8dbc;border-radius:4px;padding:16px 18px;margin-bottom:14px}"
-         "label{display:block;font-size:13px;color:#aab2bd;margin:10px 0 4px}input,select{width:100%;box-sizing:border-box;padding:9px 10px;border-radius:3px;border:1px solid #3a414c;background:#1b1f25;color:#e6e8eb;font:inherit}"
-         "button{width:100%;margin-top:16px;padding:11px;border:0;border-radius:3px;background:#00a65a;color:#fff;font-weight:600;font-size:15px;cursor:pointer}"
-         ".row{display:flex;gap:8px}.row>*{flex:1}small{color:#8b95a3}.chk{display:flex;gap:8px;align-items:center;margin-top:12px}.chk input{width:auto}</style>"
-         "<header>&#128737;&#65039; C3 AdBlock &mdash; setup</header><main><form method=post action=/save>"
+         "<title>AdBlock-C3 setup</title><style>"
+         "body{margin:0;min-height:100vh;font:15px/1.5 system-ui,Segoe UI,Roboto,sans-serif;color:#e6edf7;background:radial-gradient(900px 500px at 0 -10%,#16223a,transparent 60%),radial-gradient(800px 500px at 100% 0,#241a3d,transparent 55%),#0b0f17}"
+         "header{text-align:center;padding:30px 16px 6px;font-weight:700;font-size:24px;color:#38bdf8}"
+         "main{max-width:440px;margin:14px auto;padding:0 16px 30px}.box{background:linear-gradient(180deg,#182131,#131a26);border:1px solid #243049;border-radius:14px;padding:16px 18px;margin-bottom:14px}"
+         "label{display:block;font-size:13px;color:#8a97ad;margin:10px 0 4px}input,select{width:100%;box-sizing:border-box;padding:10px;border-radius:9px;border:1px solid #243049;background:#0c121d;color:#e6edf7;font:inherit}"
+         "button{width:100%;padding:12px;border:0;border-radius:9px;background:linear-gradient(90deg,#0ea5e9,#6366f1);color:#fff;font:inherit;font-weight:600;cursor:pointer}"
+         ".row{display:flex;gap:8px}.row>*{flex:1}small{color:#8a97ad}.chk{display:flex;gap:8px;align-items:center;margin-top:12px}.chk input{width:auto}</style>"
+         "<header>AdBlock-C3</header><main><form method=post action=/save>"
          "<div class=box><b>WiFi</b><label>Network</label><input name=s list=nets required placeholder='WiFi name' autocomplete=off><datalist id=nets>");
   h += portalOptions;
   h += F("</datalist><label>Password</label><input name=p type=password autocomplete=current-password>"
@@ -1003,7 +1003,7 @@ static void portalSave() {
   if (stc) { store.putString("ip", ip.toString()); store.putString("gw", gw.toString()); store.putString("mask", mask.toString()); }
   if (web.arg("pw").length() >= 4) { String salt = randomHex(8); store.putString("salt", salt); store.putString("pwh", sha256hex(salt + web.arg("pw"))); }
   String h = F("<!doctype html><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'>"
-               "<body style='font:16px system-ui;background:#1e2229;color:#e6e8eb;text-align:center;padding:50px 20px'>"
+               "<body style='font:16px system-ui;background:#0b0f17;color:#e6edf7;text-align:center;padding:50px 20px'>"
                "&#9989; Saved. The board now restarts and joins <b>");
   h += htmlEsc(s);
   h += F("</b>.<br><br>Reconnect this phone/PC to your normal WiFi and open<br><b>http://");
@@ -1021,6 +1021,7 @@ static void runPortal(bool hadCreds) {
   uint8_t mac[6]; WiFi.macAddress(mac);
   char ap[24]; snprintf(ap, sizeof(ap), "C3-AdBlock-%02X%02X", mac[4], mac[5]);
   WiFi.mode(WIFI_AP); WiFi.softAP(ap);
+  WiFi.setTxPower(WIFI_POWER_8_5dBm);               // SuperMini antennas: full power often makes the hotspot invisible
   const IPAddress apIp = WiFi.softAPIP();
   portalDns.start(53, "*", apIp);
   web.on("/", HTTP_GET, portalPage);
